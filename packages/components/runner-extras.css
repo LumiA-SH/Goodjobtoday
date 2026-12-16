@@ -1,0 +1,58 @@
+.portrait-empty {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 121 / 163;
+  place-items: center;
+  color: var(--muted);
+  background: var(--bg);
+}
+.portrait-empty .icon {
+  width: 48%;
+  height: auto;
+  stroke-width: 1.1;
+}
+.auth-v20 .tabs {
+  margin-bottom: 16px;
+}
+
+.id-v4 .id-affiliation .id-rank {
+  font-family: inherit;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+}
+
+.profile-affiliation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 7px;
+  align-items: baseline;
+}
+
+dialog.runner-grade-dialog {
+  margin: auto;
+  border: none;
+  width: min(calc(100% - 28px), calc(var(--app-width, 100vw) - 28px));
+}
+
+dialog.runner-grade-dialog::backdrop {
+  background: #17141d85;
+}
+
+.main .id-portrait .portrait-empty {
+  max-width: 145px;
+  height: auto;
+}
+
+.profile-record-layout .portrait-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.roster-photo {
+  width: min(100%, 145px);
+  aspect-ratio: 121 / 163;
+  object-fit: cover;
+  border-radius: 8px;
+}

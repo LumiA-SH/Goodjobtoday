@@ -1,0 +1,289 @@
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, useLocation, useNavigate } from "react-router";
+import { useState, useEffect } from "react";
+import { useIdentity } from "../hooks";
+import { titles } from "../constants";
+import { Icon } from "./Icon";
+import { brand, common, separate, factions, pages, type PortalData, type Faction } from "./portal";
+import type { Account, Site } from "../types";
+import { configurationError, database, value } from "../services";
+import { message } from "../utils";
+import { Auth } from "./Auth";
+import { Fragment, lazy, Suspense } from "react";
+const Admin = lazy(() => import("./Admin"));
+const Runner = lazy(() => import("./Runner"));
+
+function App({ site }: { site: Site }) {
+  const id = useIdentity();
+  if (configurationError) return <p role="alert">{configurationError}</p>;
+  if (id === undefined) return <p>불러오는 중…</p>;
+  return id ? <Portal key={id} id={id} site={site} /> : <Auth site={site} />;
+}
+function Portal({ id, site }: { id: string; site: Site }) {
+  const [account, set] = useState<Account>();
+  const [error, fail] = useState("");
+  const [open, toggle] = useState(false);
+  const navigate = useNavigate();
+
+  const location = useLocation();
+  const admin = site === "admin";
+  const faction: Faction =
+    site === "agency" || (admin && new URLSearchParams(location.search).get("site") === "agency")
+      ? "agency"
+      : "company";
+  const agency = faction === "agency";
+  const path = decodeURI(location.pathname.slice(1));
+  const page = admin
+    ? Object.hasOwn(common, path) ||
+      Object.hasOwn(separate, path) ||
+      ["조직도", "홈 화면 팁", "경고 및 메모"].includes(path)
+      ? path
+      : "캐릭터 관리"
+    : Object.hasOwn(pages, path)
+      ? path
+      : "홈";
+  const [data, update] = useState<PortalData>();
+  const [revision, refresh] = useState(0);
+  const reload = () => refresh((n) => n + 1);
+  useEffect(() => {
+    let active = true;
+    const check = async () => {
+      try {
+        const db = database();
+        const a = await value<Account | null>(db.rpc("my_account"));
+        if (!active) return;
+        if (!a || (!a.staff && (admin || a.site !== site))) {
+          set(undefined);
+          update(undefined);
+          fail(
+            !a
+              ? "활성 계정 정보를 찾을 수 없습니다."
+              : admin
+                ? "운영 권한이 필요합니다. 기존 러너 계정에 운영 권한을 요청하세요."
+                : "운영진 권한이 없거나 소속이 다른 계정입니다.",
+          );
+          return;
+        }
+        const view: PortalData = await value(db.rpc("portal_view", { p_site: faction, p_cms: admin }));
+        if (active) {
+          set(a);
+          update(view);
+          fail("");
+        }
+      } catch (e) {
+        if (active) {
+          update(undefined);
+          fail(message(e));
+        }
+      }
+    };
+    void check();
+    window.addEventListener("focus", check);
+    return () => {
+      active = false;
+      window.removeEventListener("focus", check);
+    };
+  }, [id, site, faction, admin, revision]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+    document.querySelector(".workspace")?.scrollTo(0, 0);
+    toggle(false);
+  }, [location.key]);
+  useEffect(() => {
+    const close = (e: KeyboardEvent) => {
+      if (e.key === "Escape") toggle(false);
+    };
+    window.addEventListener("keydown", close);
+    return () => window.removeEventListener("keydown", close);
+  }, []);
+  const logout = () => void database().auth.signOut({ scope: "local" });
+  const go = (label: string, target = faction) => {
+    if (target !== faction) update(undefined);
+    navigate("/" + label + (admin ? "?site=" + target : ""));
+    toggle(false);
+  };
+  if (error)
+    return (
+      <div className={admin ? "admin-auth" : "loginwrap"}>
+        <section className={admin ? "admin-auth-card" : "card loginpanel"}>
+          <p role="alert">{error}</p>
+          <button className="btn primary" onClick={logout}>
+            로그아웃
+          </button>
+        </section>
+      </div>
+    );
+  if (!data || !account) return <p className="empty">불러오는 중…</p>;
+  const screen = { page, faction, data, go, reload, account, logout };
+  const body = (
+    <Suspense fallback={<p className="empty">불러오는 중…</p>}>
+      {admin ? <Admin key={location.key} {...screen} /> : <Runner key={location.key} {...screen} />}
+    </Suspense>
+  );
+  const menu = (entries: Record<string, string>, scope?: Faction) =>
+    Object.entries(entries).map(([key, name]) => (
+      <button
+        key={key}
+        data-section={key}
+        data-scope={scope}
+        className={
+          (page === key ||
+            (page === "조직도" && key === "캐릭터 관리") ||
+            (page === "홈 화면 팁" && key === "통신 설정")) &&
+          (!scope || scope === faction)
+            ? "active"
+            : ""
+        }
+        onClick={() => go(key, scope)}
+      >
+        {key === "상품" && scope === "agency" ? "보급소 관리" : name}
+      </button>
+    ));
+  if (admin)
+    return (
+      <div className={"admin admin14 " + (open ? "drawer-open" : "")}>
+        <aside className="side">
+          <div className="sidebrand">
+            <b>운영 관리</b>
+            <button className="mobile-close" onClick={() => toggle(false)} aria-label="메뉴 닫기">
+              ×
+            </button>
+          </div>
+          <div className="sidelabel">통합 운영</div>
+          {menu(common)}
+          {factions.map((f) => (
+            <Fragment key={f}>
+              <div className="sidelabel faction-label">{brand[f]}</div>
+              {menu(separate, f)}
+            </Fragment>
+          ))}
+          <div className="admin-account">
+            <div className="admin-account-copy">
+              <strong>{account.display_name}</strong>
+              <small>{data.accounts.find((a) => a.id === id)?.login}</small>
+            </div>
+            <button onClick={logout}>로그아웃</button>
+          </div>
+        </aside>
+        <button className="admin-scrim" onClick={() => toggle(false)} aria-label="메뉴 닫기" />
+        <nav className="admin-mobile-header">
+          <strong>운영 관리</strong>
+          <button className="btn" onClick={() => toggle(true)} aria-label="운영 메뉴 열기">
+            ☰
+          </button>
+        </nav>
+        <main className="workspace">
+          <div className="page">{body}</div>
+        </main>
+      </div>
+    );
+  const labels = ["홈", "괴담", "DM", "상품", "프로필", "공지사항", "보유 물품", "일정", "조직도", "매뉴얼"];
+  const names = [
+    "홈",
+    "업무",
+    "DM",
+    agency ? "보급소" : "복지몰",
+    agency ? "요원정보" : "사원정보",
+    agency ? "업무 공지" : "사내 공지",
+    "보유 물품",
+    "일정",
+    "조직도",
+    agency ? "재난 관리 매뉴얼" : "어둠 관리 매뉴얼",
+  ];
+  const nav = (i: number, style: string) => (
+    <button
+      type="button"
+      key={i}
+      className={style + (page === labels[i] ? " active" : "")}
+      data-page={pages[labels[i]]}
+      aria-current={page === labels[i] ? "page" : undefined}
+      onClick={() => go(labels[i])}
+    >
+      <Icon name={["home", "tasks", "dm", "shop", "user", "notice", "box", "calendar", "group", "tasks"][i]} />
+      <span>{names[i]}</span>
+      {style === "menu-row" && <Icon name="right" small />}
+    </button>
+  );
+  return (
+    <div className="shell">
+      <header className="topbar">
+        <button className="brand" onClick={() => go("홈")}>
+          <img className="brand-logo" src="/logo.webp" alt="" />
+          <span>
+            <b>{titles[site]}</b>
+            <small>{agency ? "RESPONSE BUREAU" : "EMPLOYEE PORTAL"}</small>
+          </span>
+        </button>
+        <div className="top-actions">
+          <span className={"network-state " + (!data.dm ? "network-off" : "")}>
+            <i />
+            {!data.dm
+              ? "통신망 일부 장애"
+              : data.staffView
+                ? "운영진"
+                : agency
+                  ? "업무망 정상 운영"
+                  : "사내망 정상 운영"}
+          </span>
+          <button className="top-icon" aria-label="전체 메뉴" aria-expanded={open} onClick={() => toggle(!open)}>
+            <Icon name={open ? "close" : "menu"} />
+          </button>
+        </div>
+      </header>
+      <aside className="sidebar">
+        <div className="sideheading">WORKSPACE</div>
+        {[0, 1, 2, 3, 4, 5, 6].map((i) => nav(i, "sidenav"))}
+        <div className="sidebottom">
+          <div className="sideprofile row">
+            <span className="avatar sm">{(data.profile?.name ?? account.display_name).slice(-2)}</span>
+            <div className="grow">
+              <b>{data.profile?.name ?? account.display_name}</b>
+              <div className="tiny">{data.profile?.team ?? "운영진"}</div>
+            </div>
+          </div>
+          <button className="sidenav" onClick={logout}>
+            <Icon name="logout" />
+            로그아웃
+          </button>
+        </div>
+      </aside>
+      <main className="main" id="main" data-page={pages[page]}>
+        {body}
+      </main>
+      <nav className="bottomnav">{[0, 1, 2, 3, 4].map((i) => nav(i, "navitem"))}</nav>
+      {open && (
+        <div className="menu-layer">
+          <div className="menu-shade" onClick={() => toggle(false)} />
+          <nav className="app-menu" aria-label="전체 메뉴">
+            <div className="drawer-heading">
+              <b>전체 메뉴</b>
+            </div>
+            {[5, 7, 8, 9, 6].map((i) => nav(i, "menu-row"))}
+            <div className="divider" />
+            <button className="menu-row" onClick={logout}>
+              <Icon name="logout" />
+              <span>로그아웃</span>
+            </button>
+          </nav>
+        </div>
+      )}
+    </div>
+  );
+}
+export function mount(site: Site) {
+  window.addEventListener("keydown", (event) => {
+    if (event.key !== "Backspace" || event.isComposing) return;
+    const target = event.composedPath()[0];
+    if (target instanceof HTMLElement && target.isContentEditable) return;
+    if (target instanceof HTMLTextAreaElement && !target.readOnly && !target.disabled) return;
+    if (target instanceof HTMLInputElement && !target.readOnly && !target.disabled &&
+        /^(text|search|tel|url|email|password|number|date|time|datetime-local|month|week)$/.test(target.type)) return;
+    event.preventDefault();
+  });
+  createRoot(document.getElementById(site === "admin" ? "view" : "app")!).render(
+    <BrowserRouter>
+      <App site={site} />
+    </BrowserRouter>,
+  );
+  if (import.meta.env.PROD && "serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js");
+}

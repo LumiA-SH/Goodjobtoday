@@ -1,0 +1,10 @@
+{
+  "name": "@ohasu/admin",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "vite --port 3000 --strictPort",
+    "bundle": "vite build --outDir build",
+    "build": "tsc -p ../../ && npm run bundle"
+  }
+}

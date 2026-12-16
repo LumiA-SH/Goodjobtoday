@@ -1,0 +1,15 @@
+{
+  "name": "통합 운영",
+  "short_name": "통합 운영",
+  "id": "/admin",
+  "scope": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
