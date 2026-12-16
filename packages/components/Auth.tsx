@@ -34,25 +34,27 @@ export function Auth({ site }: { site: Site }) {
         await signIn(site, get("userid"), password);
         return;
       }
-      if (admin) throw Error("러너 사이트에서 가입해 주세요.");
+      if (admin && password !== data.get("confirm")) throw Error("비밀번호가 일치하지 않습니다.");
       const credentials = { email: loginAddress(site, get("userid")), password };
-      if (!get("name") || !get("alias")) throw Error("등록 정보를 확인하세요.");
+      if (!get("name") || (!admin && !get("alias"))) throw Error("등록 정보를 확인하세요.");
       const result = await value(
         db.auth.signUp({
           ...credentials,
           options: {
-            data: { site, code, slot: get("slot"), name: get("name"), alias: get("alias") },
+            data: admin
+              ? { name: get("name") }
+              : { site, code, slot: get("slot"), name: get("name"), alias: get("alias") },
           },
         }),
       );
       if (!result.session) throw Error("가입 세션이 없습니다. 인증 설정을 확인하세요.");
-      await uploadPortrait(result.session.user.id, data.get("photo"));
+      if (!admin) await uploadPortrait(result.session.user.id, data.get("photo"));
     } catch (e) {
       const cause = message(e);
       if (cause.includes("User already registered")) setError("이미 사용 중인 아이디입니다.");
       else if (cause.includes("Database error saving new user")) {
         setSeats([]);
-        setError("가입 정보를 저장하지 못했습니다. 초대 코드와 공석을 다시 확인하세요.");
+        setError(admin ? "가입 정보를 저장하지 못했습니다. 아이디와 표시 이름을 확인하세요." : "가입 정보를 저장하지 못했습니다. 초대 코드와 공석을 다시 확인하세요.");
       } else if (cause.includes("Invalid login credentials")) setError("아이디 또는 비밀번호를 확인하세요.");
       else setError(cause);
     } finally {
@@ -108,11 +110,18 @@ export function Auth({ site }: { site: Site }) {
               </p>
             </div>
           )}
-          <form onSubmit={submit} id={admin ? "admin-login-form" : "authform"}>
+          <form key={admin && signup ? "signup" : "auth"} onSubmit={submit} id={admin ? "admin-login-form" : "authform"}>
             <div hidden={second}>
+              {signup && admin && field("name", "표시 이름")}
               {signup && !admin && field("invite", "초대코드")}
               {field("userid", admin ? "로그인 ID" : "아이디")}
               {field("password", "비밀번호", "password")}
+              {signup && admin && (
+                <>
+                  {field("confirm", "비밀번호 확인", "password")}
+                  <p className="admin-auth-field-help">가입 후 최고 관리자가 운영 권한을 부여하면 CMS를 이용할 수 있습니다. 기존 러너는 가입 없이 권한을 요청하세요.</p>
+                </>
+              )}
             </div>
             {second && (
               <>
@@ -128,9 +137,17 @@ export function Auth({ site }: { site: Site }) {
               </p>
             )}
             <button disabled={busy} className={admin ? "btn primary admin-auth-submit" : "btn full auth-primary"}>
-              {busy ? "처리 중…" : signup ? (second ? "가입 완료" : "다음") : "로그인"}
+              {busy ? "처리 중…" : signup ? (admin || second ? "가입 완료" : "다음") : "로그인"}
             </button>
           </form>
+          {admin && (
+            <button type="button" className="admin-auth-link" disabled={busy} onClick={() => {
+              toggle(!signup);
+              setError("");
+            }}>
+              {signup ? "로그인으로 돌아가기" : "회원가입"}
+            </button>
+          )}
           {!admin && !second && (
             <div className={"auth-links"}>
               <span>{signup ? "이미 계정이 있으신가요?" : "처음 이용하시나요?"}</span>

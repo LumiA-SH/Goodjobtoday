@@ -375,7 +375,7 @@ function Accounts({ data, account, reload }: Screen) {
       }
     >
       <p className="permission-help">
-        러너 계정에 운영 권한을 부여하면 같은 아이디로 CMS와 양 진영에 로그인할 수 있습니다. 소속과 캐릭터는 유지됩니다.
+        CMS 가입자와 기존 러너에게 운영 권한을 부여할 수 있습니다. 권한을 받으면 같은 아이디로 양 진영에 로그인할 수 있습니다.
       </p>
       <div className="permission-search-wrap">
         <label htmlFor="permission-search">ID / 캐릭터 이름 검색</label>
@@ -400,6 +400,7 @@ function Accounts({ data, account, reload }: Screen) {
             <div className="permission-details">
               <div className="permission-name">
                 {a.name}{" "}
+                {!a.site && <span className="permission-faction">CMS</span>}
                 {a.site && (
                   <span className={"permission-faction " + a.site}>
                     {a.site === "company" ? "백일몽" : "재난관리국"}
@@ -416,7 +417,7 @@ function Accounts({ data, account, reload }: Screen) {
               ) : (
                 <button
                   className={"permission-toggle " + ((changes[a.id] ?? a.staff) ? "active" : "")}
-                  disabled={!root || !a.site || busy}
+                  disabled={!root || busy}
                   aria-label={a.login + " 운영 권한"}
                   onClick={() => flip(a.id, a.staff)}
                   role="switch"
