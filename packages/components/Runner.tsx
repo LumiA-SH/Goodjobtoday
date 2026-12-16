@@ -1,7 +1,8 @@
 import { PortraitActions, usePortraits } from "./Portrait";
+import type { Person, Seat } from "../types";
 import { GradeHelp } from "./GradeHelp";
 import { StaffCharacter } from "./CharacterFields";
-import { Fragment, useState, useEffect } from "react";
+import { Fragment, useState, useEffect, useRef } from "react";
 import { brand, money, date, type Member, type Screen } from "./portal";
 import { Icon } from "./Icon";
 import { subscribe } from "../services";
@@ -376,6 +377,81 @@ function Identity(screen: Screen) {
   );
 }
 
+function DirectoryDialog({ person, rank, photo, agency, close }: {
+  person: Person;
+  rank?: Seat;
+  photo?: string;
+  agency: boolean;
+  close: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [failed, setFailed] = useState("");
+  useEffect(() => {
+    const node = dialog.current;
+    if (!node) return;
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    node.showModal();
+    return () => {
+      document.body.style.overflow = overflow;
+      node.close();
+    };
+  }, []);
+
+  const fields = [
+    ["이름", person.name],
+    ["직급", rank?.rank_name ?? "미배정"],
+    ["소속", rank?.team ?? "무소속"],
+    [agency ? "요원번호" : "사원번호", person.number || "—"],
+  ];
+  if (person.alias?.trim()) fields.push([agency ? "요원명" : "동물 가면", person.alias]);
+
+  return (
+    <dialog ref={dialog} className="overlay directory-overlay" aria-labelledby="directory-title" onClose={close}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) event.currentTarget.close();
+      }}>
+      <section className="dialog peer-dialog">
+        <div className="handle" />
+        <div className="row between peer-head">
+          <div>
+            <span className="eyebrow">EMPLOYEE DIRECTORY</span>
+            <h2 id="directory-title">{agency ? "요원정보" : "사원정보"}</h2>
+          </div>
+          <button type="button" className="iconbtn" aria-label="닫기" onClick={() => dialog.current?.close()}>
+            <Icon name="close" small />
+          </button>
+        </div>
+        <div className="peer-id">
+          <div className="peer-portrait">
+            {photo && photo !== failed ? (
+              <img src={photo} alt={person.name + " 인장"} onError={() => setFailed(photo)} />
+            ) : (
+              <div className="portrait-placeholder tone-0">
+                <svg viewBox="0 0 100 130" aria-hidden="true">
+                  <circle cx="50" cy="41" r="22" fill="currentColor" opacity=".42" />
+                  <path d="M11 117V105a39 39 0 0 1 78 0v12z" fill="currentColor" opacity=".42" />
+                </svg>
+                <span>인장 미등록</span>
+              </div>
+            )}
+          </div>
+          <table className="peer-table">
+            <tbody>
+              {fields.map(([label, text]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  <td>{text}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </dialog>
+  );
+}
+
 function Roster({ data, faction, go }: Screen) {
   const [peer, select] = useState("");
   const { urls, error } = usePortraits(data.people.map((p) => p.id));
@@ -385,7 +461,7 @@ function Roster({ data, faction, go }: Screen) {
     <>
       <div className="compact-pagehead">
         <h1>
-          <button className="title-back" onClick={() => (peer ? select("") : go("홈"))}>
+          <button className="title-back" onClick={() => go("홈")}>
             <Icon name="left" />
             조직도
           </button>
@@ -395,65 +471,59 @@ function Roster({ data, faction, go }: Screen) {
         </span>
       </div>
       {error && <p role="alert">{error}</p>}
-      {person ? (
-        <section className="card">
-          {urls[person.id] && <img className="roster-photo" src={urls[person.id]} alt={person.name} />}
-          <h2>{person.name}</h2>
-          <p>
-            {person.alias && person.alias + " · "}{rank?.team} {rank?.rank_name}
-          </p>
-        </section>
-      ) : (
-        <div className="roster-grid">
-          {[...new Set(data.seats.map((s) => s.team))].map((team) => {
-            const roles = data.seats.filter((s) => s.team === team);
-            const total = roles.reduce((n, r) => n + r.capacity, 0);
-            const people = data.people.filter((p) => roles.some((r) => r.id === p.slot));
-            return (
-              <section className="card org-card" key={team}>
-                <div className="row between">
-                  <h2>{team}</h2>
-                  <span className="tiny mono">
-                    {people.length}/{total}명
-                  </span>
-                </div>
-                <div className="org-progress">
-                  <i style={{ width: (100 * people.length) / total + "%" }} />
-                </div>
-                {roles.map((r) => {
-                  const members = people.filter((p) => p.slot === r.id);
-                  return (
-                    <div className="org-level" key={r.id}>
-                      <span className="org-rank">
-                        {r.rank_name}
-                        {r.rank_name === "과장" ? " (조장)" : ""}
-                      </span>
-                      <div className="org-members">
-                        {Array.from({ length: r.capacity }, (_, i) =>
-                          members[i] ? (
-                            <button className="org-member" key={i} onClick={() => select(members[i].id)}>
-                              <span className="avatar sm">
-                                {urls[members[i].id] ? <img src={urls[members[i].id]} alt="" /> : members[i].name.slice(-2)}
-                              </span>
-                              <span>{members[i].name}</span>
-                            </button>
-                          ) : (
-                            <div className="org-member vacant" key={i}>
-                              <span className="org-blank">
-                                <Icon name="user" small />
-                              </span>
-                              <span>공석</span>
-                            </div>
-                          ),
-                        )}
-                      </div>
+      <div className="roster-grid">
+        {[...new Set(data.seats.map((s) => s.team))].map((team) => {
+          const roles = data.seats.filter((s) => s.team === team);
+          const total = roles.reduce((n, r) => n + r.capacity, 0);
+          const people = data.people.filter((p) => roles.some((r) => r.id === p.slot));
+          return (
+            <section className="card org-card" key={team}>
+              <div className="row between">
+                <h2>{team}</h2>
+                <span className="tiny mono">
+                  {people.length}/{total}명
+                </span>
+              </div>
+              <div className="org-progress">
+                <i style={{ width: (100 * people.length) / total + "%" }} />
+              </div>
+              {roles.map((r) => {
+                const members = people.filter((p) => p.slot === r.id);
+                return (
+                  <div className="org-level" key={r.id}>
+                    <span className="org-rank">
+                      {r.rank_name}
+                      {r.rank_name === "과장" ? " (조장)" : ""}
+                    </span>
+                    <div className="org-members">
+                      {Array.from({ length: r.capacity }, (_, i) =>
+                        members[i] ? (
+                          <button className="org-member" key={members[i].id} onClick={() => select(members[i].id)}
+                            aria-haspopup="dialog" aria-label={members[i].name + (faction === "agency" ? " 요원정보 보기" : " 사원정보 보기")}>
+                            <span className="avatar sm">
+                              {urls[members[i].id] ? <img src={urls[members[i].id]} alt="" /> : members[i].name.slice(-2)}
+                            </span>
+                            <span>{members[i].name}</span>
+                          </button>
+                        ) : (
+                          <div className="org-member vacant" key={i}>
+                            <span className="org-blank">
+                              <Icon name="user" small />
+                            </span>
+                            <span>공석</span>
+                          </div>
+                        ),
+                      )}
                     </div>
-                  );
-                })}
-              </section>
-            );
-          })}
-        </div>
+                  </div>
+                );
+              })}
+            </section>
+          );
+        })}
+      </div>
+      {person && (
+        <DirectoryDialog person={person} rank={rank} photo={urls[person.id]} agency={faction === "agency"} close={() => select("")} />
       )}
     </>
   );

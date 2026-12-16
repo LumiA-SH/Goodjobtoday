@@ -50,9 +50,19 @@ dialog.runner-grade-dialog::backdrop {
   gap: 8px;
 }
 
-.roster-photo {
-  width: min(100%, 145px);
-  aspect-ratio: 121 / 163;
-  object-fit: cover;
-  border-radius: 8px;
+dialog.directory-overlay {
+  max-width: none;
+  max-height: none;
+  height: 100dvh;
+  margin-block: 0;
+  border: 0;
+  color: inherit;
+}
+
+dialog.directory-overlay:not([open]) {
+  display: none;
+}
+
+dialog.directory-overlay::backdrop {
+  background: transparent;
 }
