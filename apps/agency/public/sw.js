@@ -1,10 +1,11 @@
-const cache = 'ohasu-agency-v1'
+const scope = self.registration.scope
+const cache = 'ohasu-agency-v2:' + scope
+const assets = ['manifest.webmanifest', './logo.webp'].map(path => new URL(path, scope).href)
 self.addEventListener('install', event => {
-  event.waitUntil(caches.open(cache).then(store => store.addAll(['/manifest.webmanifest', '/logo.webp'])))
+  event.waitUntil(caches.open(cache).then(store => store.addAll(assets)))
 })
 self.addEventListener('fetch', event => {
-  const url = new URL(event.request.url)
-  if (url.origin === location.origin && ['/manifest.webmanifest', '/logo.webp'].includes(url.pathname)) {
+  if (event.request.method === 'GET' && assets.includes(event.request.url)) {
     event.respondWith(caches.open(cache).then(async store => (await store.match(event.request)) || fetch(event.request)))
   }
 })
@@ -13,5 +14,5 @@ self.addEventListener('push', event => {
 })
 self.addEventListener('notificationclick', event => {
   event.notification.close()
-  event.waitUntil(self.clients.openWindow('/'))
+  event.waitUntil(self.clients.openWindow(scope))
 })

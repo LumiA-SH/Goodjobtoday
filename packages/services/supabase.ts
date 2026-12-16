@@ -13,7 +13,9 @@ function initialize() {
   if (!/^sb_publishable_[A-Za-z0-9_-]+$/.test(key)) {
     return { client: null, configurationError: "Supabase 공개키(sb_publishable_)를 사용하세요." };
   }
-  return { client: createClient(url, key), configurationError: null };
+  const base = import.meta.env.BASE_URL;
+  const auth = base === "/" ? {} : { storageKey: "ohasu:" + new URL(url).hostname + ":" + base };
+  return { client: createClient(url, key, { auth }), configurationError: null };
 }
 
 export const { client, configurationError } = initialize();

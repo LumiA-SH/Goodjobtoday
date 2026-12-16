@@ -294,7 +294,7 @@ function Identity(screen: Screen) {
           <section className="employee-badge unified-id id-v4" aria-label={agency ? "요원증" : "사원증"}>
             <header className="id-header">
               <div className="id-company">
-                <img className="brand-logo" src="/logo.webp" alt="" />
+                <img className="brand-logo" src={import.meta.env.BASE_URL + "logo.webp"} alt="" />
                 <div>
                   <b>{brand[faction]}</b>
                   <small>{agency ? "DISASTER RESPONSE BUREAU" : "BAEGILMONG CO., LTD."}</small>

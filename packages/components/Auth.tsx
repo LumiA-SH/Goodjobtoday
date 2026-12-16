@@ -88,7 +88,7 @@ export function Auth({ site }: { site: Site }) {
           </header>
         ) : (
           <div className="loginbrand">
-            <img className="brand-logo" src="/logo.webp" alt="" />
+            <img className="brand-logo" src={import.meta.env.BASE_URL + "logo.webp"} alt="" />
             <div>
               <h1>{titles[site]}</h1>
               <p className="eyebrow">EMPLOYEE PORTAL</p>

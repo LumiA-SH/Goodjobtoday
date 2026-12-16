@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useIdentity } from "../hooks";
 import { titles } from "../constants";
 import { Icon } from "./Icon";
-import { brand, common, separate, factions, pages, type PortalData, type Faction } from "./portal";
+import { adminPages, brand, common, separate, factions, pages, type PortalData, type Faction } from "./portal";
 import type { Account, Site } from "../types";
 import { configurationError, database, value } from "../services";
 import { message } from "../utils";
@@ -32,11 +32,9 @@ function Portal({ id, site }: { id: string; site: Site }) {
       ? "agency"
       : "company";
   const agency = faction === "agency";
-  const path = decodeURI(location.pathname.slice(1));
+  const path = decodeURI(location.pathname.slice(1).replace(/\/$/, ""));
   const page = admin
-    ? Object.hasOwn(common, path) ||
-      Object.hasOwn(separate, path) ||
-      ["조직도", "홈 화면 팁", "경고 및 메모"].includes(path)
+    ? adminPages.includes(path)
       ? path
       : "캐릭터 관리"
     : Object.hasOwn(pages, path)
@@ -208,7 +206,7 @@ function Portal({ id, site }: { id: string; site: Site }) {
     <div className="shell">
       <header className="topbar">
         <button className="brand" onClick={() => go("홈")}>
-          <img className="brand-logo" src="/logo.webp" alt="" />
+          <img className="brand-logo" src={import.meta.env.BASE_URL + "logo.webp"} alt="" />
           <span>
             <b>{titles[site]}</b>
             <small>{agency ? "RESPONSE BUREAU" : "EMPLOYEE PORTAL"}</small>
@@ -281,9 +279,12 @@ export function mount(site: Site) {
     event.preventDefault();
   });
   createRoot(document.getElementById(site === "admin" ? "view" : "app")!).render(
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <App site={site} />
     </BrowserRouter>,
   );
-  if (import.meta.env.PROD && "serviceWorker" in navigator) void navigator.serviceWorker.register("/sw.js");
+  if (import.meta.env.PROD && "serviceWorker" in navigator) {
+    const scope = import.meta.env.BASE_URL;
+    void navigator.serviceWorker.register(scope + "sw.js", { scope });
+  }
 }

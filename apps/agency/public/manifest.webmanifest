@@ -2,12 +2,12 @@
   "name": "초자연재난관리국",
   "short_name": "초자연재난관리국",
   "id": "/agency",
-  "scope": "/",
-  "start_url": "/",
+  "scope": "./",
+  "start_url": "./",
   "display": "standalone",
   "icons": [
     {
-      "src": "/logo.webp",
+      "src": "./logo.webp",
       "sizes": "1000x1000",
       "type": "image/webp"
     }

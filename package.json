@@ -8,6 +8,7 @@
   ],
   "scripts": {
     "start": "node start.mjs",
+    "build:pages": "tsc && node --experimental-strip-types pages.mjs",
     "build": "tsc && npm run bundle --workspaces --if-present",
     "test": "node --test tests/*.mjs",
     "lint": "eslint apps packages",

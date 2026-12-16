@@ -2,12 +2,12 @@
   "name": "백일몽 WORKS",
   "short_name": "백일몽 WORKS",
   "id": "/company",
-  "scope": "/",
-  "start_url": "/",
+  "scope": "./",
+  "start_url": "./",
   "display": "standalone",
   "icons": [
     {
-      "src": "/logo.webp",
+      "src": "./logo.webp",
       "sizes": "1000x1000",
       "type": "image/webp"
     }

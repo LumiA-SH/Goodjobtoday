@@ -61,6 +61,7 @@ export const separate: Record<string, string> = {
   등급표: "괴담 등급표 관리",
   상품: "복지몰 관리",
 };
+export const adminPages = [...Object.keys(common), ...Object.keys(separate), "조직도", "홈 화면 팁", "경고 및 메모"];
 export const pages: Record<string, string> = {
   홈: "home",
   "캐릭터 등록": "registration",
