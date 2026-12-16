@@ -116,7 +116,7 @@ button {
 .admin {
   height: 100%;
   display: grid;
-  grid-template-columns: 208px minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr);
   background: #f4f5f7;
 }
 .side {
@@ -587,9 +587,6 @@ button {
 @media (max-width: 900px) {
   .workspace {
     padding: 22px 18px 40px;
-  }
-  .admin {
-    grid-template-columns: 174px minmax(0, 1fr);
   }
   .metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4393,4 +4390,57 @@ button {
 .admin14 .identity-fields .alias-edit .btn {
   min-width: 0;
   padding: 0 10px;
+}
+
+.admin-sidebar {
+  position: relative;
+  min-height: 0;
+}
+
+.admin-sidebar .side {
+  height: 100%;
+}
+
+.side a.preview-nav-button {
+  display: flex;
+  align-items: center;
+  margin-bottom: 4px;
+  border-radius: 7px;
+  text-decoration: none;
+}
+
+.sidebar-resizer {
+  position: absolute;
+  inset: 0 -5px 0 auto;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  z-index: 2;
+}
+
+.sidebar-resizer::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 4px;
+  height: 42px;
+  transform: translateY(-50%);
+  background: #bcb5c4;
+  border-radius: 3px;
+}
+
+.sidebar-resizer:is(:hover, :focus-visible, :active)::after {
+  background: #695475;
+}
+
+@media (max-width: 600px) {
+  .admin-sidebar {
+    display: contents;
+  }
+
+  .sidebar-resizer {
+    display: none;
+  }
 }

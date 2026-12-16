@@ -37,6 +37,8 @@ jobs:
           ADMIN_PATH: ${{ vars.ADMIN_PATH }}
           COMPANY_PATH: ${{ vars.COMPANY_PATH }}
           AGENCY_PATH: ${{ vars.AGENCY_PATH }}
+          VITE_COMPANY_URL: ${{ vars.VITE_COMPANY_URL }}
+          VITE_AGENCY_URL: ${{ vars.VITE_AGENCY_URL }}
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
           VITE_VAPID_PUBLIC_KEY: ${{ vars.VITE_VAPID_PUBLIC_KEY }}

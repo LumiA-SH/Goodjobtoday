@@ -1,3 +1,4 @@
+import { AdminSidebar } from "./AdminSidebar";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, useLocation, useNavigate } from "react-router";
 import { useState, useEffect } from "react";
@@ -140,7 +141,7 @@ function Portal({ id, site }: { id: string; site: Site }) {
   if (admin)
     return (
       <div className={"admin admin14 " + (open ? "drawer-open" : "")}>
-        <aside className="side">
+        <AdminSidebar>
           <div className="sidebrand">
             <b>운영 관리</b>
             <button className="mobile-close" onClick={() => toggle(false)} aria-label="메뉴 닫기">
@@ -162,7 +163,7 @@ function Portal({ id, site }: { id: string; site: Site }) {
             </div>
             <button onClick={logout}>로그아웃</button>
           </div>
-        </aside>
+        </AdminSidebar>
         <button className="admin-scrim" onClick={() => toggle(false)} aria-label="메뉴 닫기" />
         <nav className="admin-mobile-header">
           <strong>운영 관리</strong>

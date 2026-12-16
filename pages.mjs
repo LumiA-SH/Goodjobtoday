@@ -21,7 +21,15 @@ for (const [index, site] of sites.entries()) {
   }
   const folder = folders[index]
   const base = '/' + (prefix ? prefix + '/' : '') + folder + '/'
-  await build({ root, base, build: { outDir: 'build' } })
+  const define = {}
+  if (site === 'admin') {
+    for (const runner of ['company', 'agency']) {
+      const key = 'VITE_' + runner.toUpperCase() + '_URL'
+      const path = (prefix ? '/' + prefix : '') + '/' + folders[sites.indexOf(runner)] + '/'
+      define['import.meta.env.' + key] = JSON.stringify(env[key] || path)
+    }
+  }
+  await build({ root, base, define, build: { outDir: 'build' } })
   const manifestPath = root + '/build/manifest.webmanifest'
   const manifest = JSON.parse(await readFile(manifestPath, 'utf8'))
   manifest.id = base
