@@ -36,7 +36,7 @@ export function Auth({ site }: { site: Site }) {
       }
       if (admin && password !== data.get("confirm")) throw Error("비밀번호가 일치하지 않습니다.");
       const credentials = { email: loginAddress(site, get("userid")), password };
-      if (!get("name") || (!admin && !get("alias"))) throw Error("등록 정보를 확인하세요.");
+      if (!get("name") || (site === "company" && !get("alias"))) throw Error("등록 정보를 확인하세요.");
       const result = await value(
         db.auth.signUp({
           ...credentials,
@@ -119,7 +119,7 @@ export function Auth({ site }: { site: Site }) {
               {signup && admin && (
                 <>
                   {field("confirm", "비밀번호 확인", "password")}
-                  <p className="admin-auth-field-help">가입 후 최고 관리자가 운영 권한을 부여하면 CMS를 이용할 수 있습니다. 기존 러너는 가입 없이 권한을 요청하세요.</p>
+                  <p className="admin-auth-field-help">최고 관리자가 신청을 승인하면 가입이 완료됩니다. 기존 러너는 가입 없이 권한을 요청하세요.</p>
                 </>
               )}
             </div>
@@ -137,7 +137,7 @@ export function Auth({ site }: { site: Site }) {
               </p>
             )}
             <button disabled={busy} className={admin ? "btn primary admin-auth-submit" : "btn full auth-primary"}>
-              {busy ? "처리 중…" : signup ? (admin || second ? "가입 완료" : "다음") : "로그인"}
+              {busy ? "처리 중…" : signup ? (admin ? "회원가입 신청" : second ? "가입 완료" : "다음") : "로그인"}
             </button>
           </form>
           {admin && (

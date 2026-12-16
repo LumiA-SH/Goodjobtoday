@@ -269,7 +269,7 @@ export function Panel({ page, site, id, go }: Props) {
             <section className="card">
               {photo && <img src={photo} width="120" alt="인장" />}
               <h2>
-                {profile.name} · {profile.alias}
+                {profile.name}{profile.alias && " · " + profile.alias}
               </h2>
               <p>
                 {profile.number} · {seats.find((s) => s.id === profile.slot)?.team}
@@ -292,7 +292,7 @@ export function Panel({ page, site, id, go }: Props) {
                       </label>
                       <label>
                         가면 / 요원명
-                        <input name="alias" defaultValue={profile.alias ?? ""} required />
+                        <input name="alias" defaultValue={profile.alias ?? ""} />
                       </label>
                       <select name="slot" defaultValue={profile.slot ?? ""}>
                         <option value="">무소속</option>

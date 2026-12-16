@@ -46,9 +46,9 @@ export function AliasField({ person, reload }: { person: Person; reload: () => v
     <div className="field">
       <label htmlFor="character-alias">{agency ? "요원명" : "동물 가면"}</label>
       <div className="alias-edit">
-        <input id="character-alias" value={draft} required={agency} disabled={busy} onChange={(e) => edit(e.target.value)} />
+        <input id="character-alias" value={draft} disabled={busy} onChange={(e) => edit(e.target.value)} />
         {draft.trim() !== (person.alias ?? "") && (
-          <button type="button" className="btn primary" disabled={busy || (agency && !draft.trim())} onClick={save}>
+          <button type="button" className="btn primary" disabled={busy} onClick={save}>
             저장
           </button>
         )}
@@ -67,7 +67,7 @@ const categories: Record<string, string> = {
   transfer: "송금", manual: "매뉴얼", character: "데이터 수정", warning: "경고",
 };
 const actions: Record<string, string> = {
-  signup: "회원가입", register_staff_character: "캐릭터 등록", edit_alias: "데이터 수정",
+  signup: "회원가입", approve_cms_signup: "CMS 가입 승인", register_staff_character: "캐릭터 등록", edit_alias: "데이터 수정",
   grant_staff: "운영진 권한 부여", revoke_staff: "운영진 권한 회수", purchase: "상품 구매",
   use_item: "아이템 사용", finish_exploration: "탐사 종료", create_manual: "매뉴얼 등록", update_manual: "매뉴얼 수정",
 };

@@ -18,12 +18,32 @@ test("회원가입과 진영 정원 및 초대 코드 원자성", async () => {
     await run(readFileSync("supabase/migrations/" + file, "utf8"));
   }
   const admin = crypto.randomUUID();
+  const applicant = crypto.randomUUID();
   await run(`set role anon;select signup_ready();reset role;
- insert into auth.users values('${admin}','admin.6162@ohasu.invalid','{"name":"운영진","staff":true}');
- set test.uid='${admin}';set role authenticated`);
-  assert.equal((await one("select my_account() as a")).a.staff, false);
+ insert into auth.users values('${admin}','root@example.invalid','{}');
+ insert into accounts(id,account_type,login_id,display_name) values('${admin}','staff','root','최고 관리자');
+ insert into admin_grants(account_id,role_code) values('${admin}','super_admin');
+ insert into auth.users values('${applicant}','admin.6162@ohasu.invalid','{"name":"운영진","staff":true}');
+ set test.uid='${applicant}';set role authenticated`);
+  assert.equal((await one("select my_account() as a")).a, null);
   assert.equal((await one("select my_character() as c")).c, null);
+  assert.equal((await one("select cms_request_pending() pending")).pending, true);
+  const approve = () => run(`select approve_cms_request('${applicant}')`);
+  await assert.rejects(approve());
+  await assert.rejects(run("select cms_requests()"));
+  await assert.rejects(run("select portal_view('company',true)"));
   await assert.rejects(run("select portal_view('agency',false)"));
+  await run(`set test.uid='${admin}'`);
+  assert.equal((await one("select cms_requests() requests")).requests[0].id, applicant);
+  await assert.rejects(run(`select save_runner_staff(jsonb_build_object('${applicant}',true))`));
+  await approve();
+  await assert.rejects(approve());
+  assert.deepEqual((await one("select cms_requests() requests")).requests, []);
+  await run(`set test.uid='${applicant}'`);
+  assert.equal((await one("select cms_request_pending() pending")).pending, false);
+  assert.equal((await one("select my_account() a")).a.staff, true);
+  await run("select portal_view('company',true)");
+  await assert.rejects(run("select cms_requests()"));
   await run("reset role");
   for (const site of ["company", "agency"]) {
     const code = crypto.randomUUID().replaceAll("-", "").slice(0, 24);
@@ -69,7 +89,7 @@ test("회원가입과 진영 정원 및 초대 코드 원자성", async () => {
   assert.equal((await one("select runner_records() r")).r.messages.length, 0);
   await run("reset role");
   await run(
-    `insert into admin_grants(account_id,role_code) values('${admin}','super_admin'); set test.uid='${admin}';set role authenticated`,
+    `set test.uid='${admin}';set role authenticated`,
   );
   for (const site of ["company", "agency"]) {
     const view = (await one("select portal_view('" + site + "',false) as v")).v;

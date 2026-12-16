@@ -23,6 +23,7 @@ function App({ site }: { site: Site }) {
 function Portal({ id, site }: { id: string; site: Site }) {
   const [account, set] = useState<Account>();
   const [error, fail] = useState("");
+  const [pending, setPending] = useState(false);
   const [open, toggle] = useState(false);
   const navigate = useNavigate();
 
@@ -51,6 +52,18 @@ function Portal({ id, site }: { id: string; site: Site }) {
         const db = database();
         const a = await value<Account | null>(db.rpc("my_account"));
         if (!active) return;
+        if (!a && admin) {
+          const waiting = await value(db.rpc("cms_request_pending"));
+          if (!active) return;
+          if (waiting) {
+            set(undefined);
+            update(undefined);
+            fail("");
+            setPending(true);
+            return;
+          }
+        }
+        setPending(false);
         if (!a || (!a.staff && (admin || a.site !== site))) {
           set(undefined);
           update(undefined);
@@ -71,6 +84,7 @@ function Portal({ id, site }: { id: string; site: Site }) {
         }
       } catch (e) {
         if (active) {
+          setPending(false);
           update(undefined);
           fail(message(e));
         }
@@ -101,6 +115,20 @@ function Portal({ id, site }: { id: string; site: Site }) {
     navigate("/" + label + (admin ? "?site=" + target : ""));
     toggle(false);
   };
+  if (pending)
+    return (
+      <main className="admin-auth">
+        <section className="admin-auth-card">
+          <header className="admin-auth-header">
+            <p>괴출 통합 운영</p>
+            <h1>회원가입 승인 대기</h1>
+          </header>
+          <p className="admin-auth-success" role="status">신청이 접수되었습니다. 최고 관리자가 승인하면 CMS를 이용할 수 있습니다.</p>
+          <button className="btn primary admin-auth-submit" onClick={reload}>승인 상태 확인</button>
+          <button className="admin-auth-link" onClick={logout}>로그아웃</button>
+        </section>
+      </main>
+    );
   if (error)
     return (
       <div className={admin ? "admin-auth" : "loginwrap"}>

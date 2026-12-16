@@ -3,7 +3,7 @@ import { PortraitActions, usePortraits } from "./Portrait";
 import { GradeHelp } from "./GradeHelp";
 import { DataManagement } from "./DataManagement";
 import { Editor, save } from "./Editor";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { brand, common, separate, factions, date, money, type Screen, type Faction } from "./portal";
 import { database, value } from "../services";
 import { message } from "../utils";
@@ -332,6 +332,97 @@ function PermissionAvatar({ person, photo }: { person: Screen["data"]["accounts"
   );
 }
 
+type SignupRequest = { id: string; name: string; login: string; requestedAt: string };
+
+function SignupRequests({ reload }: { reload: () => void }) {
+  const [requests, setRequests] = useState<SignupRequest[]>();
+  const [processing, setProcessing] = useState("");
+  const [notice, setNotice] = useState("");
+  const [error, report] = useState("");
+  const [revision, refresh] = useState(0);
+
+  useEffect(() => {
+    if (processing) return;
+    let active = true;
+    async function load() {
+      try {
+        const rows: SignupRequest[] = await value(database().rpc("cms_requests"));
+        if (active) {
+          setRequests(rows);
+          report("");
+        }
+      } catch (e) {
+        if (active) report(message(e));
+      }
+    }
+    void load();
+    const timer = window.setInterval(() => {
+      if (!document.hidden) void load();
+    }, 30000);
+    window.addEventListener("focus", load);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", load);
+    };
+  }, [processing, revision]);
+
+  async function approve(request: SignupRequest) {
+    if (processing || !window.confirm(request.name + " (" + request.login + ") 님의 가입을 승인하고 운영 권한을 부여할까요?")) return;
+    setProcessing(request.id);
+    setNotice("");
+    try {
+      await value(database().rpc("approve_cms_request", { p_user: request.id }));
+      setRequests((rows) => rows?.filter((row) => row.id !== request.id));
+      setNotice(request.login + " 님의 가입을 승인했습니다.");
+      reload();
+    } catch (e) {
+      setNotice(message(e));
+    } finally {
+      setProcessing("");
+    }
+  }
+
+  return (
+    <Block title="회원가입 신청" style="permission-panel" tools={
+      <button type="button" className="btn" disabled={!!processing} onClick={() => refresh((n) => n + 1)}>새로고침</button>
+    }>
+      <p className="permission-help">승인하면 CMS 계정이 생성되고 운영 권한이 부여됩니다.</p>
+      {notice && <p role="status">{notice}</p>}
+      {error ? <p role="alert">{error}</p> : (
+        <>
+          <div className="permission-list-header">
+            <span>승인 대기 {requests?.length ?? "…"}건</span>
+            <span>가입 승인</span>
+          </div>
+          <div className="permission-list">
+            {requests?.map((request) => (
+              <div key={request.id} className="permission-row">
+                <span className="permission-avatar">{request.name.slice(-2)}</span>
+                <div className="permission-details">
+                  <div className="permission-name">{request.name}</div>
+                  <div className="permission-identity">
+                    <span>ID {request.login}</span>
+                    <time dateTime={request.requestedAt}>{new Date(request.requestedAt).toLocaleString("ko-KR")}</time>
+                  </div>
+                </div>
+                <div className="permission-control">
+                  <button type="button" className="btn primary" disabled={!!processing} onClick={() => approve(request)}>
+                    {processing === request.id ? "처리 중…" : "승인"}
+                  </button>
+                </div>
+              </div>
+            ))}
+            {!requests?.length && (
+              <div className="permission-empty">{requests ? "대기 중인 신청이 없습니다." : "신청을 불러오는 중…"}</div>
+            )}
+          </div>
+        </>
+      )}
+    </Block>
+  );
+}
+
 function Accounts({ data, account, reload }: Screen) {
   const [query, search] = useState("");
   const photos = usePortraits(data.accounts.filter((a) => a.site).map((a) => a.id));
@@ -365,93 +456,96 @@ function Accounts({ data, account, reload }: Screen) {
   }
   const rows = data.accounts.filter((a) => (a.login + " " + a.name).toLowerCase().includes(query.trim().toLowerCase()));
   return (
-    <Block
-      title="운영 권한 관리"
-      style="permission-panel"
-      tools={
-        <span className="sub">
-          총 {data.accounts.length}개 계정 · 운영 권한 {data.accounts.filter((a) => a.staff).length}개
-        </span>
-      }
-    >
-      <p className="permission-help">
-        CMS 가입자와 기존 러너에게 운영 권한을 부여할 수 있습니다. 권한을 받으면 같은 아이디로 양 진영에 로그인할 수 있습니다.
-      </p>
-      <div className="permission-search-wrap">
-        <label htmlFor="permission-search">ID / 캐릭터 이름 검색</label>
-        <input
-          type="search"
-          id="permission-search"
-          placeholder="아이디 또는 캐릭터 이름 입력"
-          value={query}
-          onChange={(e) => search(e.target.value)}
-        />
-        <span className="permission-search-icon">⌕</span>
-      </div>
-      {photos.error && <p role="alert">{photos.error}</p>}
-      <div className="permission-list-header">
-        <span>계정 정보</span>
-        <span>운영진 권한</span>
-      </div>
-      <div className="permission-list">
-        {rows.map((a) => (
-          <div className={"permission-row " + (a.id in changes ? "pending" : "")} key={a.id}>
-            <PermissionAvatar person={a} photo={photos.urls[a.id]} />
-            <div className="permission-details">
-              <div className="permission-name">
-                {a.name}{" "}
-                {!a.site && <span className="permission-faction">CMS</span>}
-                {a.site && (
-                  <span className={"permission-faction " + a.site}>
-                    {a.site === "company" ? "백일몽" : "재난관리국"}
-                  </span>
+    <>
+      {root && <SignupRequests reload={reload} />}
+      <Block
+        title="운영 권한 관리"
+        style="permission-panel"
+        tools={
+          <span className="sub">
+            총 {data.accounts.length}개 계정 · 운영 권한 {data.accounts.filter((a) => a.staff).length}개
+          </span>
+        }
+      >
+        <p className="permission-help">
+          CMS 가입자와 기존 러너에게 운영 권한을 부여할 수 있습니다. 권한을 받으면 같은 아이디로 양 진영에 로그인할 수 있습니다.
+        </p>
+        <div className="permission-search-wrap">
+          <label htmlFor="permission-search">ID / 캐릭터 이름 검색</label>
+          <input
+            type="search"
+            id="permission-search"
+            placeholder="아이디 또는 캐릭터 이름 입력"
+            value={query}
+            onChange={(e) => search(e.target.value)}
+          />
+          <span className="permission-search-icon">⌕</span>
+        </div>
+        {photos.error && <p role="alert">{photos.error}</p>}
+        <div className="permission-list-header">
+          <span>계정 정보</span>
+          <span>운영진 권한</span>
+        </div>
+        <div className="permission-list">
+          {rows.map((a) => (
+            <div className={"permission-row " + (a.id in changes ? "pending" : "")} key={a.id}>
+              <PermissionAvatar person={a} photo={photos.urls[a.id]} />
+              <div className="permission-details">
+                <div className="permission-name">
+                  {a.name}{" "}
+                  {!a.site && <span className="permission-faction">CMS</span>}
+                  {a.site && (
+                    <span className={"permission-faction " + a.site}>
+                      {a.site === "company" ? "백일몽" : "재난관리국"}
+                    </span>
+                  )}
+                </div>
+                <div className="permission-identity">
+                  <span>ID {a.login}</span>
+                </div>
+              </div>
+              <div className="permission-control">
+                {a.root ? (
+                  <span className="permission-root">기본 관리자</span>
+                ) : (
+                  <button
+                    className={"permission-toggle " + ((changes[a.id] ?? a.staff) ? "active" : "")}
+                    disabled={!root || busy}
+                    aria-label={a.login + " 운영 권한"}
+                    onClick={() => flip(a.id, a.staff)}
+                    role="switch"
+                    aria-checked={changes[a.id] ?? a.staff}
+                  >
+                    <span className="permission-toggle-track">
+                      <i />
+                    </span>
+                    <span className="permission-toggle-label">
+                      {(changes[a.id] ?? a.staff) ? "권한 있음" : "권한 없음"}
+                    </span>
+                  </button>
                 )}
               </div>
-              <div className="permission-identity">
-                <span>ID {a.login}</span>
-              </div>
             </div>
-            <div className="permission-control">
-              {a.root ? (
-                <span className="permission-root">기본 관리자</span>
-              ) : (
-                <button
-                  className={"permission-toggle " + ((changes[a.id] ?? a.staff) ? "active" : "")}
-                  disabled={!root || busy}
-                  aria-label={a.login + " 운영 권한"}
-                  onClick={() => flip(a.id, a.staff)}
-                  role="switch"
-                  aria-checked={changes[a.id] ?? a.staff}
-                >
-                  <span className="permission-toggle-track">
-                    <i />
-                  </span>
-                  <span className="permission-toggle-label">
-                    {(changes[a.id] ?? a.staff) ? "권한 있음" : "권한 없음"}
-                  </span>
-                </button>
-              )}
-            </div>
-          </div>
-        ))}
-        {!rows.length && <div className="permission-empty">일치하는 계정이 없습니다.</div>}
-      </div>
-      <div className="permission-actions">
-        <span role="status" className="permission-save-note">
-          {status ||
-            (root
-              ? count
-                ? "변경 예정 " + count + "건 · 아직 저장되지 않았습니다."
-                : "모든 변경사항이 저장되어 있습니다."
-              : "최고 관리자만 권한을 변경할 수 있습니다.")}
-        </span>
-        {root && (
-          <button className="btn primary permission-save" disabled={!count || busy} onClick={commit}>
-            {busy ? "저장 중…" : "변경사항 저장"}
-          </button>
-        )}
-      </div>
-    </Block>
+          ))}
+          {!rows.length && <div className="permission-empty">일치하는 계정이 없습니다.</div>}
+        </div>
+        <div className="permission-actions">
+          <span role="status" className="permission-save-note">
+            {status ||
+              (root
+                ? count
+                  ? "변경 예정 " + count + "건 · 아직 저장되지 않았습니다."
+                  : "모든 변경사항이 저장되어 있습니다."
+                : "최고 관리자만 권한을 변경할 수 있습니다.")}
+          </span>
+          {root && (
+            <button className="btn primary permission-save" disabled={!count || busy} onClick={commit}>
+              {busy ? "저장 중…" : "변경사항 저장"}
+            </button>
+          )}
+        </div>
+      </Block>
+    </>
   );
 }
 function Logs({ data }: Screen) {

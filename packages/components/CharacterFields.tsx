@@ -17,8 +17,8 @@ export function CharacterFields({ site, seats }: { site: Site; seats: Seat[] }) 
         <input id="name" name="name" placeholder="이름 입력" required />
       </div>
       <div className="field">
-        <label htmlFor="alias">{alias}</label>
-        <input id="alias" name="alias" placeholder={alias + " 입력"} required />
+        <label htmlFor="alias">{alias}{site === "agency" && " (선택)"}</label>
+        <input id="alias" name="alias" placeholder={alias + " 입력"} required={site === "company"} />
       </div>
       <div className="field">
         <label htmlFor="slot">소속 및 직급</label>
@@ -69,7 +69,8 @@ export function StaffCharacter({ screen }: { screen: Screen }) {
     const name = String(values.get("name") ?? "").trim();
     const alias = String(values.get("alias") ?? "").trim();
     const slot = slots.find((s) => s.id === values.get("slot"));
-    if (!name || !alias || !slot) return fail("이름과 별칭, 소속 및 직급을 확인하세요.");
+    if (!name || !slot) return fail("이름, 소속 및 직급을 확인하세요.");
+    if (faction === "company" && !alias) return fail("동물 가면을 입력하세요.");
     if (
       !window.confirm(
         brand[faction] +
