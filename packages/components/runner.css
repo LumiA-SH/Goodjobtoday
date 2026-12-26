@@ -5070,12 +5070,6 @@ body:has(.menu-layer) {
 .profile-stats .radar-wrap svg {
   max-height: 300px;
 }
-.profile-points h2 {
-  font-size: 14px;
-}
-.profile-points strong {
-  font-size: 18px;
-}
 @media (max-height: 660px) {
   .profile-hero {
     min-height: max(0px, calc(100dvh - 163px - env(safe-area-inset-bottom, 0px)));
@@ -8679,20 +8673,21 @@ body.manual-view-open .manual-menu-layer .app-menu {
   text-align: left;
 }
 .profile-points-main {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 0;
 }
 .profile-points-main strong {
+  margin-left: auto;
   font-size: 19px;
   font-weight: 750;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  text-align: right;
 }
 .profile-points-foot {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: flex-end;
   gap: 4px;
   border-top: 1px solid var(--line);
   margin-top: 13px;
@@ -9047,6 +9042,8 @@ body.manual-view-open .manual-menu-layer .app-menu {
     font-size: 12px;
   }
   .sidebottom {
+    display: grid;
+    gap: inherit;
     margin-top: auto;
     border-top: 1px solid #eeeaf0;
     padding-top: 12px;
@@ -9895,6 +9892,9 @@ body.manual-view-open .manual-menu-layer .app-menu {
     min-width: 0;
     margin: 0 auto;
     padding: 20px 24px 24px;
+  }
+  html body #app #main.main[data-page=settings] {
+    max-width: 760px;
   }
   html body #app #main.main[data-page] > .compact-pagehead {
     height: auto;

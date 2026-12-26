@@ -104,6 +104,7 @@ export const pages: Record<string, string> = {
   매뉴얼: "manual",
   "탐사 이력": "history",
   포인트: "points",
+  설정: "settings",
 };
 export const money = (n?: number) => (n === undefined ? "—" : n.toLocaleString("ko-KR") + " P");
 export const date = (s: string) => new Date(s).toLocaleDateString("ko-KR");

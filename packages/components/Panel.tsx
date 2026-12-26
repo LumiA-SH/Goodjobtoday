@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { database, subscribe, value } from "../services";
+import { database, value } from "../services";
+import { PushToggle } from "./PushToggle";
 import { message } from "../utils";
 import type { Site, Person, Seat, Account, Article, Profile } from "../types";
 import { kinds, titles } from "../constants";
@@ -330,7 +331,7 @@ export function Panel({ page, site, id, go }: Props) {
                     </>,
                     (d) => transaction(String(d.get("op")), selected, Number(d.get("amount"))),
                   )
-                : action("푸시 알림 신청", () => subscribe(site))}
+                : <PushToggle site={site} />}
             </section>
           )}
         </>

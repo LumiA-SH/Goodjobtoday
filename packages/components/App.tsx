@@ -202,34 +202,34 @@ function Portal({ id, site }: { id: string; site: Site }) {
         </main>
       </div>
     );
-  const labels = ["홈", "괴담", "DM", "상품", "프로필", "공지사항", "보유 물품", "일정", "조직도", "매뉴얼"];
-  const names = [
-    "홈",
-    "업무",
-    "DM",
-    agency ? "보급소" : "복지몰",
-    agency ? "요원정보" : "사원정보",
-    agency ? "업무 공지" : "사내 공지",
-    "보유 물품",
-    "일정",
-    "조직도",
-    agency ? "재난 관리 매뉴얼" : "어둠 관리 매뉴얼",
+  const mainLinks = [
+    { label: "홈", icon: "home" },
+    { label: "괴담", icon: "tasks", name: "업무" },
+    { label: "DM", icon: "dm" },
+    { label: "상품", icon: "shop", name: agency ? "보급소" : "복지몰" },
+    { label: "프로필", icon: "user", name: agency ? "요원정보" : "사원정보" },
   ];
-  const serviceLinks = [5, 7, 8, 9, 6];
-  const mainLinks = [0, 1, 2, 3, 4];
-  const icons = ["home", "tasks", "dm", "shop", "user", "notice", "box", "calendar", "group", "tasks"];
-  const nav = (i: number, style: string) => {
-    const label = labels[i];
+  const serviceLinks = [
+    { label: "공지사항", icon: "notice", name: agency ? "업무 공지" : "사내 공지" },
+    { label: "일정", icon: "calendar" },
+    { label: "조직도", icon: "group" },
+    { label: "매뉴얼", icon: "tasks", name: agency ? "재난 관리 매뉴얼" : "어둠 관리 매뉴얼" },
+    { label: "보유 물품", icon: "box" },
+  ];
+  const settings = { label: "설정", icon: "settings" };
+  const nav = (style: string) => ({ label, icon, name = label }: { label: string; icon: string; name?: string }) => {
     const active = page === label;
     const className = style + (active ? " active" : "");
     return (
       <button type="button" key={label} className={className} data-page={pages[label]} aria-current={active ? "page" : undefined} onClick={() => go(label)}>
-        <Icon name={icons[i]} />
-        <span>{names[i]}</span>
+        <Icon name={icon} />
+        <span>{name}</span>
         {style === "menu-row" && <Icon name="right" small />}
       </button>
     );
   };
+  const sideNav = nav("sidenav");
+  const menuRow = nav("menu-row");
   return (
     <div className="shell">
       <header className="topbar">
@@ -258,10 +258,11 @@ function Portal({ id, site }: { id: string; site: Site }) {
       </header>
       <aside className="sidebar" aria-label="전체 메뉴">
         <div className="sideheading">주 메뉴</div>
-        {mainLinks.map((i) => nav(i, "sidenav"))}
+        {mainLinks.map(sideNav)}
         <div className="sideheading">사내 서비스</div>
-        {serviceLinks.map((i) => nav(i, "sidenav"))}
+        {serviceLinks.map(sideNav)}
         <div className="sidebottom">
+          {sideNav(settings)}
           <button className="sidenav" onClick={logout}>
             <Icon name="logout" />
             로그아웃
@@ -271,7 +272,7 @@ function Portal({ id, site }: { id: string; site: Site }) {
       <main className="main" id="main" data-page={pages[page]} tabIndex={-1}>
         {body}
       </main>
-      <nav className="bottomnav">{mainLinks.map((i) => nav(i, "navitem"))}</nav>
+      <nav className="bottomnav">{mainLinks.map(nav("navitem"))}</nav>
       {!wide && open && (
         <div className="menu-layer">
           <div className="menu-shade" onClick={() => toggle(false)} />
@@ -279,8 +280,9 @@ function Portal({ id, site }: { id: string; site: Site }) {
             <div className="drawer-heading">
               <b>전체 메뉴</b>
             </div>
-            {serviceLinks.map((i) => nav(i, "menu-row"))}
+            {serviceLinks.map(menuRow)}
             <div className="divider" />
+            {menuRow(settings)}
             <button className="menu-row" onClick={logout}>
               <Icon name="logout" />
               <span>로그아웃</span>

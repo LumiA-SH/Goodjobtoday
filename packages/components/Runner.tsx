@@ -6,8 +6,7 @@ import { StaffCharacter } from "./CharacterFields";
 import { Fragment, useState, useEffect, useRef } from "react";
 import { brand, money, date, type Assignment, type Screen, type Task } from "./portal";
 import { Icon } from "./Icon";
-import { subscribe } from "../services";
-import { message } from "../utils";
+import { PushToggle } from "./PushToggle";
 import { HomeInbox, Records, useRecords } from "./Records";
 import { Manual } from "./Manual";
 import { Stats } from "./Stats";
@@ -215,14 +214,59 @@ function AssignedDuty({ screen, task, assignment, wide }: DutyProps) {
   );
 }
 
+function CharacterRegistration({ account, data, go }: Screen) {
+  if (!account.staff || account.site || data.profile) return null;
+  return (
+    <button className="btn full" onClick={() => go("캐릭터 등록")}>
+      캐릭터 등록
+    </button>
+  );
+}
+
+function RunnerSettings({ screen }: { screen: Screen }) {
+  const { account, data, faction, logout } = screen;
+  const profile = data.profile;
+  const photos = usePortraits(profile ? [account.id] : []);
+  const photo = photos.urls[account.id];
+
+  return (
+    <div className="card runner-settings">
+      {profile && (
+        <>
+          <section className="settings-row settings-portrait">
+            <div className="settings-photo">
+              {photo ? <img src={photo} alt="캐릭터 인장" /> : <Icon name="user" />}
+            </div>
+            <div className="settings-label">
+              <h2>캐릭터 인장</h2>
+              <p className="sub">JPG, PNG, WebP</p>
+            </div>
+            <PortraitActions id={account.id} photos={photos} />
+          </section>
+          <PushToggle site={faction} />
+        </>
+      )}
+      <section className="settings-row">
+        <div className="settings-label">
+          <h2>계정</h2>
+          <p className="sub">{account.display_name}</p>
+        </div>
+        <button className="btn secondary" onClick={logout}>
+          <Icon name="logout" small /> 로그아웃
+        </button>
+        <CharacterRegistration {...screen} />
+      </section>
+    </div>
+  );
+}
+
 function Identity(screen: Screen) {
   const { wide, split } = useLayout();
-  const { data, account, faction, page, go, logout } = screen;
+  const { data, account, faction, page, go } = screen;
   const p = data.profile;
   const agency = faction === "agency";
   const photos = usePortraits(p ? [account.id] : []);
   const photo = p && photos.urls[account.id];
-  const [error, fail] = useState("");
   const portrait = photo ? (
     <img src={photo} alt="캐릭터 인장" />
   ) : (
@@ -250,21 +294,6 @@ function Identity(screen: Screen) {
   const task = assignment && data.tasks.find((t) => t.id === assignment.taskId && t.status !== "완료");
   const state = assignment && workState[assignment.status];
 
-  async function requestPush() {
-    try {
-      await subscribe(faction);
-      fail("알림을 신청했습니다.");
-    } catch (error) {
-      fail(message(error));
-    }
-  }
-
-  const createCharacter =
-    account.staff && !account.site && !p ? (
-      <button className="btn full" onClick={() => go("캐릭터 등록")}>
-        캐릭터 등록
-      </button>
-    ) : null;
   if (page === "프로필")
     return (
       <>
@@ -287,6 +316,7 @@ function Identity(screen: Screen) {
                   {name}
                 </h2>
               </div>
+              <CharacterRegistration {...screen} />
             </div>
             <div className="profile-scroll-cue" aria-hidden="true">
               <Icon name="down" small />
@@ -295,8 +325,8 @@ function Identity(screen: Screen) {
           {p && (
             <>
               <Stats profile={p} always />
-              <button className="card employee-record profile-points point-profile-trigger" onClick={() => go("포인트")}>
-                <div className="profile-points-main">
+              <button className="card profile-points point-profile-trigger" onClick={() => go("포인트")}>
+                <div className="sectionhead profile-points-main">
                   <h2>보유 포인트</h2>
                   <strong className="mono">{money(p.points)}</strong>
                 </div>
@@ -315,27 +345,6 @@ function Identity(screen: Screen) {
               </section>
             </>
           )}
-          <section className="card profile-account">
-            <div className="sectionhead">
-              <h2>계정</h2>
-            </div>
-            {createCharacter}
-            {p && (
-              <div className="profile-portrait-controls">
-                <span className="tiny">캐릭터 인장</span>
-                <PortraitActions id={account.id} photos={photos} />
-              </div>
-            )}
-            {p && (
-              <button className="btn secondary full" onClick={requestPush}>
-                푸시 알림 신청
-              </button>
-            )}
-            <button className="btn secondary full logout-row" onClick={logout}>
-              <Icon name="logout" small /> 로그아웃
-            </button>
-            {error && <p role="status">{error}</p>}
-          </section>
         </div>
       </>
     );
@@ -385,7 +394,7 @@ function Identity(screen: Screen) {
               <span />
             </div>
           </section>
-          {createCharacter}
+          <CharacterRegistration {...screen} />
           {p && <Stats profile={p} onLayout={fitHome} />}
         </div>
         <div className="home-secondary">
@@ -558,6 +567,13 @@ export default function Runner(screen: Screen) {
   const restricted = <Empty label="러너 캐릭터가 필요한 기능입니다." icon="lock" />;
   const records = <Records screen={screen} />;
   if (page === "캐릭터 등록") return <StaffCharacter screen={screen} />;
+  if (page === "설정")
+    return (
+      <>
+        <div className="compact-pagehead">{back("설정")}</div>
+        <RunnerSettings screen={screen} />
+      </>
+    );
   if (page === "홈" || page === "프로필") return <Identity {...screen} />;
   if (page === "조직도") return <Roster {...screen} />;
   if (page === "공지사항") {

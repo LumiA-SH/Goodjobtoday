@@ -44,12 +44,6 @@ dialog.runner-grade-dialog::backdrop {
   height: auto;
 }
 
-.profile-record-layout .portrait-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-}
-
 dialog.directory-overlay {
   max-width: none;
   max-height: none;
@@ -71,30 +65,122 @@ dialog.directory-overlay::backdrop {
   display: block;
 }
 
-.profile-portrait-controls {
-  display: grid;
-  gap: 4px;
+.profile-hero-info > .btn {
+  margin-top: 12px;
+}
+
+.runner-settings {
+  padding-block: 0;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 18px;
+}
+
+.settings-row + .settings-row {
+  border-top: 1px solid var(--line);
+}
+
+.settings-label {
+  flex: 1;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.profile-account .portrait-actions {
-  margin: 0;
+.settings-label h2 {
+  font-size: var(--section-title, 16px);
 }
 
-#app #main .profile-record-layout > .profile-account {
+.settings-label .sub {
+  margin-top: 3px;
+}
+
+.push-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 9px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.push-toggle span {
+  width: 44px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--muted);
+}
+
+.push-toggle span::after {
+  content: "";
+  display: block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+
+.push-toggle[aria-checked=true] {
+  color: var(--primary);
+}
+
+.push-toggle[aria-checked=true] span {
+  background: var(--primary);
+}
+
+.push-toggle[aria-checked=true] span::after {
+  transform: translateX(20px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .push-toggle span::after {
+    transition: transform 150ms ease;
+  }
+}
+
+.settings-photo {
   display: grid;
-  gap: 10px;
-  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  width: 54px;
+  aspect-ratio: 3 / 4;
+  border-radius: var(--smallradius);
+  overflow: hidden;
+  color: var(--muted);
+  background: var(--bg);
 }
 
-#app #main .profile-record-layout > .profile-account button {
-  margin: 0;
+.settings-photo img {
   width: 100%;
-  min-width: 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
 }
 
-#app #main .profile-account .sectionhead {
-  margin: 0;
+.settings-portrait .portrait-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(76px, 1fr));
+  gap: 8px;
+}
+
+.settings-portrait [role=alert] {
+  flex-basis: 100%;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 480px) {
+  .settings-portrait .portrait-actions {
+    flex-basis: 100%;
+  }
 }
 
 .main .work-entry .work-foot {
@@ -120,15 +206,7 @@ dialog.directory-overlay::backdrop {
     inset: 0;
     aspect-ratio: auto;
   }
-  #app #main .profile-record-layout > .profile-account {
-    grid-column: 1 / -1;
-    grid-template-columns: auto minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
-    align-items: end;
-  }
   #app #main .profile-record-layout:not(:has(.profile-stats)) > .profile-hero {
-    grid-column: 1 / -1;
-  }
-  #app #main .profile-account p {
     grid-column: 1 / -1;
   }
 }
