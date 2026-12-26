@@ -152,25 +152,16 @@ function Portal({ id, site }: { id: string; site: Site }) {
       {admin ? <Admin key={location.key} {...screen} /> : <Runner key={location.key} {...screen} />}
     </Suspense>
   );
+  const section = page === "조직도" ? "캐릭터 관리" : page === "홈 화면 팁" ? "통신 설정" : page;
   const menu = (entries: Record<string, string>, scope?: Faction) =>
-    Object.entries(entries).map(([key, name]) => (
-      <button
-        key={key}
-        data-section={key}
-        data-scope={scope}
-        className={
-          (page === key ||
-            (page === "조직도" && key === "캐릭터 관리") ||
-            (page === "홈 화면 팁" && key === "통신 설정")) &&
-          (!scope || scope === faction)
-            ? "active"
-            : ""
-        }
-        onClick={() => go(key, scope)}
-      >
-        {key === "상품" && scope === "agency" ? "보급소 관리" : name}
-      </button>
-    ));
+    Object.entries(entries).map(([key, name]) => {
+      const active = section === key && (!scope || scope === faction);
+      return (
+        <button key={key} data-section={key} data-scope={scope} className={active ? "active" : ""} onClick={() => go(key, scope)}>
+          {key === "상품" && scope === "agency" ? "보급소 관리" : name}
+        </button>
+      );
+    });
   if (admin)
     return (
       <div className={"admin admin14 " + (open ? "drawer-open" : "")}>
@@ -224,20 +215,21 @@ function Portal({ id, site }: { id: string; site: Site }) {
     "조직도",
     agency ? "재난 관리 매뉴얼" : "어둠 관리 매뉴얼",
   ];
-  const nav = (i: number, style: string) => (
-    <button
-      type="button"
-      key={i}
-      className={style + (page === labels[i] ? " active" : "")}
-      data-page={pages[labels[i]]}
-      aria-current={page === labels[i] ? "page" : undefined}
-      onClick={() => go(labels[i])}
-    >
-      <Icon name={["home", "tasks", "dm", "shop", "user", "notice", "box", "calendar", "group", "tasks"][i]} />
-      <span>{names[i]}</span>
-      {style === "menu-row" && <Icon name="right" small />}
-    </button>
-  );
+  const serviceLinks = [5, 7, 8, 9, 6];
+  const mainLinks = [0, 1, 2, 3, 4];
+  const icons = ["home", "tasks", "dm", "shop", "user", "notice", "box", "calendar", "group", "tasks"];
+  const nav = (i: number, style: string) => {
+    const label = labels[i];
+    const active = page === label;
+    const className = style + (active ? " active" : "");
+    return (
+      <button type="button" key={label} className={className} data-page={pages[label]} aria-current={active ? "page" : undefined} onClick={() => go(label)}>
+        <Icon name={icons[i]} />
+        <span>{names[i]}</span>
+        {style === "menu-row" && <Icon name="right" small />}
+      </button>
+    );
+  };
   return (
     <div className="shell">
       <header className="topbar">
@@ -266,9 +258,9 @@ function Portal({ id, site }: { id: string; site: Site }) {
       </header>
       <aside className="sidebar" aria-label="전체 메뉴">
         <div className="sideheading">주 메뉴</div>
-        {[0, 1, 2, 3, 4].map((i) => nav(i, "sidenav"))}
+        {mainLinks.map((i) => nav(i, "sidenav"))}
         <div className="sideheading">사내 서비스</div>
-        {[5, 7, 8, 9, 6].map((i) => nav(i, "sidenav"))}
+        {serviceLinks.map((i) => nav(i, "sidenav"))}
         <div className="sidebottom">
           <button className="sidenav" onClick={logout}>
             <Icon name="logout" />
@@ -276,10 +268,10 @@ function Portal({ id, site }: { id: string; site: Site }) {
           </button>
         </div>
       </aside>
-      <main className="main" id="main" data-page={pages[page]}>
+      <main className="main" id="main" data-page={pages[page]} tabIndex={-1}>
         {body}
       </main>
-      <nav className="bottomnav">{[0, 1, 2, 3, 4].map((i) => nav(i, "navitem"))}</nav>
+      <nav className="bottomnav">{mainLinks.map((i) => nav(i, "navitem"))}</nav>
       {!wide && open && (
         <div className="menu-layer">
           <div className="menu-shade" onClick={() => toggle(false)} />
@@ -287,7 +279,7 @@ function Portal({ id, site }: { id: string; site: Site }) {
             <div className="drawer-heading">
               <b>전체 메뉴</b>
             </div>
-            {[5, 7, 8, 9, 6].map((i) => nav(i, "menu-row"))}
+            {serviceLinks.map((i) => nav(i, "menu-row"))}
             <div className="divider" />
             <button className="menu-row" onClick={logout}>
               <Icon name="logout" />

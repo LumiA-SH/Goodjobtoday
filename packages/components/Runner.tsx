@@ -3,13 +3,14 @@ import { DirectoryDialog } from "./DirectoryDialog";
 import { useLayout, useListSelection } from "../hooks";
 import { GradeHelp } from "./GradeHelp";
 import { StaffCharacter } from "./CharacterFields";
-import { Fragment, useState, useEffect } from "react";
-import { brand, money, date, type Member, type Screen } from "./portal";
+import { Fragment, useState, useEffect, useRef } from "react";
+import { brand, money, date, type Assignment, type Screen, type Task } from "./portal";
 import { Icon } from "./Icon";
 import { subscribe } from "../services";
 import { message } from "../utils";
 import { HomeInbox, Records, useRecords } from "./Records";
-import { Shop } from "./Catalog";
+import { Manual } from "./Manual";
+import { Stats } from "./Stats";
 import "./runner-extras.css";
 
 function Empty({ label, desc, icon = "inbox" }: { label: string; desc?: string; icon?: string }) {
@@ -19,107 +20,6 @@ function Empty({ label, desc, icon = "inbox" }: { label: string; desc?: string; 
       <b>{label}</b>
       {desc && <p className="sub">{desc}</p>}
     </div>
-  );
-}
-function Stats({ profile, always = false }: { profile: Member; always?: boolean }) {
-  const [show, toggle] = useState(always);
-  useEffect(() => {
-    if (always) return;
-    fitHome();
-    window.addEventListener("resize", fitHome);
-    return () => window.removeEventListener("resize", fitHome);
-  }, [always, show, profile]);
-  const rate = profile.pollution;
-  const bar = (
-    <span className="row contamination-line">
-      <span className="contamination-track grow" role="progressbar" aria-label="오염도" aria-valuenow={rate}>
-        <span className="contamination-fill" style={{ width: rate + "%" }} />
-      </span>
-      <strong className="contamination-number mono">{rate}%</strong>
-    </span>
-  );
-  const labels = ["STR 힘", "DEX 민첩", "CON 체력", "INT 지능", "SPI 정신"];
-  const pt = (i: number, r: number) => [
-    160 + Math.sin((i * 2 * Math.PI) / 5) * r,
-    117 - Math.cos((i * 2 * Math.PI) / 5) * r,
-  ];
-  const points = profile.stats.map((v, i) => pt(i, 90 * Math.min(1, v / profile.maximum)));
-  return (
-    <section
-      className={
-        "card stats-panel " + (show ? "stats-expanded" : "stats-summary") + (always ? " profile-stats" : " home-stats")
-      }
-    >
-      {always ? (
-        <>
-          <div className="sectionhead profile-stats-heading">
-            <h2>능력치 및 오염도</h2>
-          </div>
-          <div className="contamination-head">
-            <span className="stat-label">오염도</span>
-          </div>
-          {bar}
-        </>
-      ) : (
-        <button className="stats-trigger" aria-expanded={show} onClick={() => toggle(!show)}>
-          <span className="row between contamination-head">
-            <span className="stat-label">오염도</span>
-            <span className="stats-trigger-label">
-              능력치 <Icon name={show ? "up" : "down"} small />
-            </span>
-          </span>
-          {bar}
-        </button>
-      )}
-      {show && (
-        <div className="stat-detail">
-          {always && <div className="stat-detail-title">능력치</div>}
-          <div className="radar-wrap">
-            <svg viewBox="0 0 320 246" role="img" aria-label="직급별 최대치 대비 현재 능력치">
-              {[18, 36, 54, 72, 90].map((r) => (
-                <polygon
-                  key={r}
-                  points={labels.map((_, i) => pt(i, r).join(",")).join(" ")}
-                  fill="none"
-                  stroke="#ded9e2"
-                />
-              ))}
-              {labels.map((l, i) => (
-                <line key={l} x1="160" y1="117" x2={pt(i, 90)[0]} y2={pt(i, 90)[1]} stroke="#ded9e2" />
-              ))}
-              <polygon
-                points={points.map((p) => p.join(",")).join(" ")}
-                fill="#775780"
-                fillOpacity=".22"
-                stroke="#67486f"
-                strokeWidth="2"
-              />
-              {labels.map((l, i) => {
-                const [x, y] = pt(i, 117);
-                return (
-                  <Fragment key={l}>
-                    <circle cx={points[i][0]} cy={points[i][1]} r="3" fill="#67486f" />
-                    <text
-                      x={x}
-                      y={Math.max(12, y + 8)}
-                      textAnchor="middle"
-                      fontSize="11"
-                      fill="#49384f"
-                      fontWeight="700"
-                    >
-                      {l}
-                    </text>
-                    <text x={x} y={Math.max(25, y + 21)} textAnchor="middle" fontSize="10" fill="#777078">
-                      {profile.stats[i]}/{profile.maximum}
-                    </text>
-                  </Fragment>
-                );
-              })}
-            </svg>
-          </div>
-        </div>
-      )}
-    </section>
   );
 }
 function BadgeCode() {
@@ -195,6 +95,126 @@ function ProfileHistory({ screen, wide }: { screen: Screen; wide: boolean }) {
   );
 }
 
+const workState = {
+  queued: { phase: "waiting", label: "대기 중", message: "탐사 업무 대기 중입니다." },
+  recruiting: { phase: "waiting", label: "모집 중", message: "탐사 업무 대기 중입니다." },
+  ready: { phase: "ready", label: "진입 대기", message: "탐사 업무가 배정되었습니다." },
+  in_progress: { phase: "active", label: "진행 중", message: "탐사 업무 진행 중입니다." },
+};
+
+function WorkGreeting({ title, phase }: { title: string; phase: string }) {
+  const ticker = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const box = ticker.current;
+    const copy = box?.querySelector(".work-copy");
+    if (!box || !copy) return;
+    const root = box.closest("#app");
+    root?.setAttribute("data-home-phase", phase);
+    const observer = new ResizeObserver(() => {
+      const width = copy.getBoundingClientRect().width;
+      const step = Math.ceil(width) + 32;
+      box.style.setProperty("--ticker-step", step + "px");
+      box.style.setProperty("--ticker-duration", Math.max(7, step / 26 / 0.88).toFixed(2) + "s");
+      box.classList.toggle("is-overflowing", width > box.clientWidth + 1);
+    });
+    observer.observe(box);
+    observer.observe(copy);
+    return () => {
+      root?.removeAttribute("data-home-phase");
+      observer.disconnect();
+    };
+  }, [phase, title]);
+
+  return (
+    <>
+      <span className="work-state-dot" />
+      <h1 className="work-ticker" ref={ticker} title={title}>
+        <span className="work-track">
+          <span className="work-copy">{title}</span>
+          <span className="work-copy work-repeat" aria-hidden="true">{title}</span>
+        </span>
+      </h1>
+    </>
+  );
+}
+
+type DutyProps = { screen: Screen; task: Task; assignment: Assignment; wide: boolean };
+
+function AssignedDuty({ screen, task, assignment, wide }: DutyProps) {
+  const { participants, status, imageUrl, queuePosition, deadline } = assignment;
+  const grade = screen.data.grades.find((g) => g.id === task.grade);
+  const count = participants.length + "/" + task.capacity;
+  const badge = (
+    <span className={status === "in_progress" ? "tag alert" : "tag wait"}>
+      {status === "recruiting" && count + " "}{workState[status].label}
+    </span>
+  );
+  const limit = deadline && new Date(deadline).toLocaleString("ko-KR", {
+    timeZone: "Asia/Seoul", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false,
+  });
+
+  return (
+    <div className="duty-assigned">
+      <div className="row between duty-title">
+        <h3>{task.title}</h3>
+        {wide && (
+          <div className="brief-id">
+            {grade && <span className="grade-badge" style={{ background: grade.color, color: grade.ink }}>{grade.name}</span>}
+            <span className="mono">{task.code}</span>
+          </div>
+        )}
+        {!imageUrl && badge}
+      </div>
+      {imageUrl && (
+        <div className="duty-image">
+          <img src={imageUrl} alt={task.title + " 현장 이미지"} />
+          <div className="duty-overlay">{badge}</div>
+        </div>
+      )}
+      {wide && (
+        <div className="duty-brief">
+          <p>{task.body}</p>
+          <div className="duty-roster">
+            <b>참여자 {count}</b>
+            <div>
+              {!participants.length && <span className="work-muted">없음</span>}
+              {participants.map((person, i) => (
+                <Fragment key={person.id}>
+                  {i > 0 && " · "}
+                  <span className={person.id === screen.account.id ? "work-self" : undefined}>{person.name}</span>
+                </Fragment>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+      <div className="duty-bottom">
+        <div className="work-manual-line">
+          {task.manualVersions?.length ? (
+            <button className="work-manual-link" onClick={() => screen.go("매뉴얼", undefined, task.id)}>
+              <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 6v14M3 5c3-1 6-1 9 2 3-3 6-3 9-2v14c-3-1-6-1-9 1-3-2-6-2-9-1z" />
+              </svg>
+              <span>매뉴얼 보기</span>
+              <Icon name="right" small />
+            </button>
+          ) : (
+            <span className="work-manual-absent">
+              <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v6m0 4h.01" />
+              </svg>
+              <span>매뉴얼 없음</span>
+            </span>
+          )}
+        </div>
+        {status === "queued" && queuePosition != null && <span className="duty-caption">대기 순번 {queuePosition}번</span>}
+        {status === "ready" && <span className="duty-caption">{limit ? "진입 기한 " + limit : "DM 확인"}</span>}
+      </div>
+    </div>
+  );
+}
+
 function Identity(screen: Screen) {
   const { wide, split } = useLayout();
   const { data, account, faction, page, go, logout } = screen;
@@ -226,6 +246,19 @@ function Identity(screen: Screen) {
   const [seed] = useState(() => Math.random());
   const tip = data.tips[Math.floor(seed * data.tips.length)];
   const notices = data.notices.slice(0, split ? 3 : 1);
+  const assignment = p && data.assignment;
+  const task = assignment && data.tasks.find((t) => t.id === assignment.taskId && t.status !== "완료");
+  const state = assignment && workState[assignment.status];
+
+  async function requestPush() {
+    try {
+      await subscribe(faction);
+      fail("알림을 신청했습니다.");
+    } catch (error) {
+      fail(message(error));
+    }
+  }
+
   const createCharacter =
     account.staff && !account.site && !p ? (
       <button className="btn full" onClick={() => go("캐릭터 등록")}>
@@ -240,7 +273,7 @@ function Identity(screen: Screen) {
           <span className="tiny">{agency ? "PERSONNEL RECORD" : "EMPLOYEE RECORD"}</span>
         </div>
         <div className="profile-record-layout">
-          <section className="card profile-hero">
+          <section className="card profile-hero" aria-label="개인 인사기록">
             <div className="profile-hero-photo">{portrait}</div>
             <div className="profile-hero-info">
               <div className="profile-hero-name">
@@ -255,17 +288,14 @@ function Identity(screen: Screen) {
                 </h2>
               </div>
             </div>
-            <div className="profile-scroll-cue">
+            <div className="profile-scroll-cue" aria-hidden="true">
               <Icon name="down" small />
             </div>
           </section>
           {p && (
             <>
               <Stats profile={p} always />
-              <button
-                className="card employee-record profile-points point-profile-trigger"
-                onClick={() => go("포인트")}
-              >
+              <button className="card employee-record profile-points point-profile-trigger" onClick={() => go("포인트")}>
                 <div className="profile-points-main">
                   <h2>보유 포인트</h2>
                   <strong className="mono">{money(p.points)}</strong>
@@ -297,14 +327,7 @@ function Identity(screen: Screen) {
               </div>
             )}
             {p && (
-              <button
-                className="btn secondary full"
-                onClick={() =>
-                  subscribe(faction)
-                    .then(() => fail("알림을 신청했습니다."))
-                    .catch((e) => fail(message(e)))
-                }
-              >
+              <button className="btn secondary full" onClick={requestPush}>
                 푸시 알림 신청
               </button>
             )}
@@ -319,9 +342,13 @@ function Identity(screen: Screen) {
   return (
     <>
       <div className="compact-pagehead home-greeting">
-        <h1>{greeting}</h1>
+        {task && state ? (
+          <WorkGreeting title={task.title + " " + state.message} phase={state.phase} />
+        ) : (
+          <h1>{greeting}</h1>
+        )}
       </div>
-      <div className={"homegrid home-v3 home-v4 home-v5" + (p ? "" : " staff-home")}>
+      <div className="homegrid home-v3 home-v4 home-v5">
         <div className="home-identity">
           <section className="employee-badge unified-id id-v4" aria-label={agency ? "요원증" : "사원증"}>
             <header className="id-header">
@@ -359,61 +386,67 @@ function Identity(screen: Screen) {
             </div>
           </section>
           {createCharacter}
-          {p && <Stats profile={p} />}
+          {p && <Stats profile={p} onLayout={fitHome} />}
         </div>
         <div className="home-secondary">
-          <section className="card home-duty">
-            <div className="sectionhead">
-              <h2>내 업무</h2>
-            </div>
-            <div className="duty-idle">
-              <div className={wide ? "idle-line" : undefined}>
-                <h3>{p ? "조사 중인 괴담이 없습니다" : "운영진 계정으로 접속 중입니다"}</h3>
-                {wide && (
-                  <button className="btn secondary small" onClick={() => go("괴담")}>
-                    업무 목록 보기 <Icon name="right" small />
-                  </button>
-                )}
+          <div className="assignment-col">
+            <section className="card home-duty">
+              <div className="sectionhead">
+                <h2>내 업무</h2>
               </div>
-              {data.tips.length > 0 && (
-                <div className="duty-tip">
-                  <span>TIP.</span>
-                  <p>{tip}</p>
+              {task && assignment ? (
+                <AssignedDuty screen={screen} task={task} assignment={assignment} wide={wide} />
+              ) : (
+                <div className="duty-idle">
+                  <div className={wide ? "idle-line" : undefined}>
+                    <h3>{p ? "조사 중인 괴담이 없습니다" : "운영진 계정으로 접속 중입니다"}</h3>
+                    {wide && (
+                      <button className="btn secondary small" onClick={() => go("괴담")}>
+                        업무 목록 보기 <Icon name="right" small />
+                      </button>
+                    )}
+                  </div>
+                  {data.tips.length > 0 && (
+                    <div className="duty-tip">
+                      <span>TIP.</span>
+                      <p>{tip}</p>
+                    </div>
+                  )}
                 </div>
               )}
-            </div>
-          </section>
-          <section className="card home-notice">
-            <div className="sectionhead">
-              <h2>{agency ? "업무 공지" : "사내 공지"}</h2>
-              <button className="linkbtn notice-more" onClick={() => go("공지사항")}>
-                더보기 <Icon name="right" small />
-              </button>
-            </div>
-            {notices.length === 0 && <p className="sub">등록된 공지가 없습니다.</p>}
-            {notices.map((notice, i) => (
-              <button className={i ? "listrow wide" : "listrow"} key={notice.id} onClick={() => go("공지사항", undefined, notice.id)}>
-                <div className="grow">
-                  <div className="row" style={{ gap: 7 }}>
-                    <span className={notice.category === "중요" ? "tag alert" : "tag"}>{notice.category}</span>
-                    <span className="title">{notice.title}</span>
+            </section>
+            <section className="card home-notice">
+              <div className="sectionhead">
+                <h2>{agency ? "업무 공지" : "사내 공지"}</h2>
+                <button className="linkbtn notice-more" onClick={() => go("공지사항")}>
+                  더보기 <Icon name="right" small />
+                </button>
+              </div>
+              {notices.length === 0 && <p className="sub">등록된 공지가 없습니다.</p>}
+              {notices.map((notice, i) => (
+                <button className={i ? "listrow wide" : "listrow"} key={notice.id} onClick={() => go("공지사항", undefined, notice.id)}>
+                  <div className="grow">
+                    <div className="row" style={{ gap: 7 }}>
+                      <span className={notice.category === "중요" ? "tag alert" : "tag"}>{notice.category}</span>
+                      <span className="title">{notice.title}</span>
+                    </div>
                   </div>
-                </div>
+                </button>
+              ))}
+            </section>
+            {split && p && <HomeInbox screen={screen} />}
+            {p && (
+              <button className="wallet home-wallet" onClick={() => go("포인트")}>
+                <Icon name="wallet" />
+                <span className="wallet-label">보유 포인트</span>
+                <strong className="wallet-value mono">{money(p.points)}</strong>
+                <span className="wallet-link">
+                  거래 내역 <Icon name="right" small />
+                </span>
               </button>
-            ))}
-          </section>
-          {p && (
-            <button className="wallet home-wallet" onClick={() => go("포인트")}>
-              <Icon name="wallet" />
-              <span className="wallet-label">보유 포인트</span>
-              <strong className="wallet-value mono">{money(p.points)}</strong>
-              <span className="wallet-link">
-                거래 내역 <Icon name="right" small />
-              </span>
-            </button>
-          )}
+            )}
+          </div>
         </div>
-        {split && p && <HomeInbox screen={screen} />}
       </div>
     </>
   );
@@ -500,14 +533,17 @@ function Roster({ data, faction, go }: Screen) {
   );
 }
 
+function statusClass(status: string) {
+  return status === "완료" ? "end" : status === "진행 중" ? "active" : "waiting";
+}
+
 export default function Runner(screen: Screen) {
   const { data, page, go, faction } = screen;
   const agency = faction === "agency";
   const { wide, split } = useLayout();
-  const initial = page === "매뉴얼" || page === "공지사항" ? screen.selection : undefined;
+  const initial = page === "공지사항" ? screen.selection : undefined;
   const [selected, select] = useListSelection(split, initial);
   const [filter, choose] = useState("전체");
-  const [search, query] = useState("");
 
   const back = (title: string, showBack = !wide) => showBack ? (
     <h1>
@@ -538,8 +574,11 @@ export default function Runner(screen: Screen) {
                 <button className={"listrow notice-row" + (row === n ? " chosen" : "")} key={row.id}
                   aria-pressed={row === n} onClick={() => select(row.id)}>
                   <span className={row.category === "중요" ? "tag alert" : "tag"}>{row.category}</span>
-                  <span className="notice-list-title">{row.title}</span>
-                  <span className="notice-list-meta">{date(row.date)}</span>
+                  <span className="notice-list-title" title={row.title}>{row.title}</span>
+                  <span className="notice-list-meta">
+                    <span>{date(row.date)}</span>
+                    <span>관리진</span>
+                  </span>
                 </button>
               ))
             ) : (
@@ -551,7 +590,7 @@ export default function Runner(screen: Screen) {
           <article className="card notice-detail" key={n.id}>
             <span className={n.category === "중요" ? "tag alert" : "tag"}>{n.category}</span>
             <h1>{n.title}</h1>
-            <p className="sub">{date(n.date)}</p>
+            <p className="sub">관리진 · {date(n.date)}</p>
             <div className="divider" />
             <p className="message-body">{n.body}</p>
           </article>
@@ -634,12 +673,7 @@ export default function Runner(screen: Screen) {
         <div className="task-filter">
           <div className="tabs">
             {["전체", "모집 중", "진행 중", "완료"].map((s) => (
-              <button
-                key={s}
-                className={"tab " + (filter === s ? "active" : "")}
-                onClick={() => choose(s)}
-                aria-pressed={s === filter}
-              >
+              <button key={s} className={filter === s ? "tab active" : "tab"} onClick={() => choose(s)} aria-pressed={s === filter}>
                 {s}
               </button>
             ))}
@@ -649,11 +683,7 @@ export default function Runner(screen: Screen) {
           {rows.length ? (
             rows.map((t) => (
               <article className="card work-entry" key={t.id}>
-                <div
-                  className={
-                    "work-statebar " + (t.status === "완료" ? "end" : t.status === "진행 중" ? "active" : "waiting")
-                  }
-                >
+                <div className={"work-statebar " + statusClass(t.status)}>
                   <span className="work-reference">{t.code}</span>
                   <span className="work-state">{t.status}</span>
                 </div>
@@ -678,73 +708,8 @@ export default function Runner(screen: Screen) {
       </>
     );
   }
-  if (page === "매뉴얼") {
-    const term = search.trim().toLowerCase();
-    const rows = data.tasks.filter((t) => (t.code + " " + t.title).toLowerCase().includes(term));
-    const task = rows.find((t) => t.id === selected) ?? (split ? rows[0] : undefined);
-    const list = (
-      <>
-        <div className="manual-board-search">
-          <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="10.5" cy="10.5" r="6.5" />
-            <path d="m16 16 4 4" />
-          </svg>
-          <input type="search" placeholder="식별 코드 또는 괴담명 검색" aria-label="식별 코드 또는 괴담명 검색"
-            value={search} onChange={(e) => {
-              query(e.target.value);
-              select("");
-            }} />
-        </div>
-        <section className="card manual-board">
-          <div className="manual-board-head">
-            <span>괴담명</span>
-            <span>문서 상태</span>
-          </div>
-          {rows.length ? (
-            rows.map((t) => (
-              <button className="manual-board-row" key={t.id} aria-pressed={t === task} onClick={() => select(t.id)}>
-                <span className="manual-board-name">
-                  <span className="grow">
-                    <strong>{t.title}</strong>
-                    <small>{t.code}</small>
-                  </span>
-                </span>
-                <Icon name="right" />
-              </button>
-            ))
-          ) : (
-            <Empty label="해당 매뉴얼이 없습니다." icon="tasks" />
-          )}
-        </section>
-      </>
-    );
-    return (
-      <>
-        <div className="compact-pagehead">
-          {back(agency ? "재난 관리 매뉴얼" : "어둠 관리 매뉴얼", !wide || (!!task && !split))}
-        </div>
-        {split ? <div className="records">{list}</div> : !task && list}
-        {(split || task) && (
-          <article className={split ? "card recordView" : "card"} key={task?.id}>
-            {task ? (
-              <>
-                <header>
-                  <div>
-                    <small className="mono">{task.code}</small>
-                    <h2>{task.title}</h2>
-                  </div>
-                </header>
-                <Empty label="표시할 매뉴얼 본문이 없습니다." icon="tasks" />
-              </>
-            ) : (
-              <Empty label="검색 결과가 없습니다." desc="검색어를 확인해 주세요." icon="tasks" />
-            )}
-          </article>
-        )}
-      </>
-    );
-  }
-  if (page === "상품") return <Shop screen={screen} />;
+  if (page === "매뉴얼") return <Manual screen={screen} />;
+  if (page === "상품") return records;
   if (page === "DM")
     return p ? (
       records

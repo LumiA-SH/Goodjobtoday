@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import { useLayout, useListSelection } from "../hooks";
-import { Inventory } from "./Catalog";
+import { Inventory, Shop } from "./Catalog";
 import { DirectoryDialog } from "./DirectoryDialog";
 import { usePortraits } from "./Portrait";
 import { Icon } from "./Icon";
@@ -64,6 +64,7 @@ export function useRecords({ page, data, account, faction }: Screen) {
 export function Records({ screen }: { screen: Screen }) {
   const { page, go } = screen;
   const { records, error, reload } = useRecords(screen);
+  if (page === "상품") return <Shop screen={screen} items={records?.inventory} />;
   if (!records) return error ? <p role="alert">{error}</p> : <p className="empty">불러오는 중…</p>;
   const { history, inventory, messages } = records;
   if (page === "탐사 이력")

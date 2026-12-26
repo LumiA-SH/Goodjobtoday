@@ -61,27 +61,26 @@ export function Auth({ site }: { site: Site }) {
       setBusy(false);
     }
   }
-  const field = (name: string, label: string, type = "text") => (
-    <div className="field">
-      <label htmlFor={name}>{label}</label>
-      <input
-        id={name}
-        name={name}
-        type={type}
-        placeholder={admin ? "" : label + " 입력"}
-        required
-        minLength={name === "invite" ? 24 : 1}
-        maxLength={name === "invite" ? 24 : undefined}
-      />
-    </div>
-  );
+  function switchMode() {
+    toggle(!signup);
+    setError("");
+  }
+
+  function field(name: string, label: string, type = "text") {
+    const invite = name === "invite";
+    const placeholder = admin ? "" : label + " 입력";
+    return (
+      <div className="field">
+        <label htmlFor={name}>{label}</label>
+        <input id={name} name={name} type={type} placeholder={placeholder} required minLength={invite ? 24 : 1} maxLength={invite ? 24 : undefined} />
+      </div>
+    );
+  }
+
+  const authClass = "loginwrap auth-v20" + (signup ? " is-registration" : "") + (second ? " is-profile" : "");
   const heading = second ? (site === "agency" ? "요원정보 등록" : "사원정보 등록") : signup ? "회원가입" : "로그인";
   return (
-    <main
-      className={
-        admin ? "admin-auth" : "loginwrap auth-v20" + (signup ? " is-registration" : "") + (second ? " is-profile" : "")
-      }
-    >
+    <main className={admin ? "admin-auth" : authClass}>
       <section className={admin ? "admin-auth-card" : "loginbox"}>
         {admin ? (
           <header className="admin-auth-header">
@@ -141,23 +140,14 @@ export function Auth({ site }: { site: Site }) {
             </button>
           </form>
           {admin && (
-            <button type="button" className="admin-auth-link" disabled={busy} onClick={() => {
-              toggle(!signup);
-              setError("");
-            }}>
+            <button type="button" className="admin-auth-link" disabled={busy} onClick={switchMode}>
               {signup ? "로그인으로 돌아가기" : "회원가입"}
             </button>
           )}
           {!admin && !second && (
-            <div className={"auth-links"}>
+            <div className="auth-links">
               <span>{signup ? "이미 계정이 있으신가요?" : "처음 이용하시나요?"}</span>
-              <button
-                className="auth-textbtn"
-                onClick={() => {
-                  toggle(!signup);
-                  setError("");
-                }}
-              >
+              <button className="auth-textbtn" onClick={switchMode}>
                 {signup ? "로그인" : "회원가입"}
               </button>
             </div>

@@ -149,22 +149,17 @@ export function Panel({ page, site, id, go }: Props) {
     p_body = "",
   ) => rpc("transact", { p_request: crypto.randomUUID(), p_action, p_target, p_product, p_amount, p_body });
   const form = (label: string, fields: ReactNode, send: (d: FormData) => PromiseLike<unknown>) => (
-    <form
-      className="card"
-      onSubmit={(e: FormEvent<HTMLFormElement>) => {
-        e.preventDefault();
-        const el = e.currentTarget;
-        const data = new FormData(el);
-        void run(async () => {
-          await send(data);
-          el.reset();
-        });
-      }}
-    >
+    <form className="card" onSubmit={(e: FormEvent<HTMLFormElement>) => {
+      e.preventDefault();
+      const el = e.currentTarget;
+      const data = new FormData(el);
+      void run(async () => {
+        await send(data);
+        el.reset();
+      });
+    }}>
       {fields}
-      <button className="btn primary" disabled={busy}>
-        {label}
-      </button>
+      <button className="btn primary" disabled={busy}>{label}</button>
     </form>
   );
   const input = (key: string, label: string, type = "text", min = 1) => (
@@ -184,9 +179,7 @@ export function Panel({ page, site, id, go }: Props) {
       {people
         .filter((p) => admin || p.id !== id)
         .map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.name} · {p.number}
-          </option>
+          <option key={p.id} value={p.id}>{p.name} · {p.number}</option>
         ))}
     </select>
   );
@@ -205,9 +198,7 @@ export function Panel({ page, site, id, go }: Props) {
   );
   const empty = <p className="sub">등록된 데이터가 없습니다.</p>;
   const action = (label: string, fn: () => PromiseLike<unknown>) => (
-    <button className="btn small" disabled={busy} onClick={() => run(fn)}>
-      {label}
-    </button>
+    <button className="btn small" disabled={busy} onClick={() => run(fn)}>{label}</button>
   );
   function render() {
     if (!loaded) return error ? null : <p>불러오는 중…</p>;
@@ -268,9 +259,7 @@ export function Panel({ page, site, id, go }: Props) {
           {profile && profile.id === selected && (
             <section className="card">
               {photo && <img src={photo} width="120" alt="인장" />}
-              <h2>
-                {profile.name}{profile.alias && " · " + profile.alias}
-              </h2>
+              <h2>{profile.name}{profile.alias && " · " + profile.alias}</h2>
               <p>
                 {profile.number} · {seats.find((s) => s.id === profile.slot)?.team}
               </p>
@@ -303,9 +292,7 @@ export function Panel({ page, site, id, go }: Props) {
                               (profile.slot === s.id || !people.some((p) => p.slot === s.id)),
                           )
                           .map((s) => (
-                            <option value={s.id} key={s.id}>
-                              {s.team} · {s.rank_name}
-                            </option>
+                            <option value={s.id} key={s.id}>{s.team} · {s.rank_name}</option>
                           ))}
                       </select>
                       {profile.stats.map((v, i) => (
@@ -316,14 +303,7 @@ export function Panel({ page, site, id, go }: Props) {
                       ))}
                       <label>
                         오염도
-                        <input
-                          name="pollution"
-                          type="number"
-                          min="0"
-                          max="100"
-                          defaultValue={profile.pollution}
-                          required
-                        />
+                        <input name="pollution" type="number" min="0" max="100" defaultValue={profile.pollution} required />
                       </label>
                     </>,
                     (d) =>
@@ -389,9 +369,7 @@ export function Panel({ page, site, id, go }: Props) {
       return stock.length
         ? stock.map((r) => (
             <section key={r.product}>
-              <h2>
-                {title(r.product)} × {r.quantity} · 소지품 {r.reserved}
-              </h2>
+              <h2>{title(r.product)} × {r.quantity} · 소지품 {r.reserved}</h2>
               {form(
                 "전달",
                 <>
@@ -548,13 +526,7 @@ export function Panel({ page, site, id, go }: Props) {
                             stock.map((item) => (
                               <label key={item.product}>
                                 {title(item.product)}
-                                <input
-                                  type="number"
-                                  name={item.product}
-                                  min="0"
-                                  max={Math.min(5, item.quantity)}
-                                  defaultValue="0"
-                                />
+                                <input type="number" name={item.product} min="0" max={Math.min(5, item.quantity)} defaultValue="0" />
                               </label>
                             )),
                             (d) =>
@@ -564,9 +536,7 @@ export function Panel({ page, site, id, go }: Props) {
                               ),
                           ))}
                   {!admin && (
-                    <button className="btn secondary" onClick={() => go("매뉴얼")}>
-                      매뉴얼
-                    </button>
+                    <button className="btn secondary" onClick={() => go("매뉴얼")}>매뉴얼</button>
                   )}
                 </>
               )}
@@ -580,11 +550,7 @@ export function Panel({ page, site, id, go }: Props) {
                   ))}
                   {form(
                     "새 버전 저장",
-                    <textarea
-                      required
-                      name="body"
-                      defaultValue={related.find((r) => r.version === related.length)?.body}
-                    />,
+                    <textarea required name="body" defaultValue={related.find((r) => r.version === related.length)?.body} />,
                     (d) => rpc("save_manual", { p_task: a.id, p_body: d.get("body"), p_version: related.length }),
                   )}
                 </>

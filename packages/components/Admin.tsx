@@ -24,12 +24,7 @@ function Tabs({
   return (
     <div className={"character-view-tabs " + extra} role="group">
       {items.map((label) => (
-        <button
-          key={label}
-          aria-pressed={active === label}
-          className={active === label ? "active" : ""}
-          onClick={() => onChange(label)}
-        >
+        <button key={label} aria-pressed={active === label} className={active === label ? "active" : ""} onClick={() => onChange(label)}>
           {label}
         </button>
       ))}
@@ -90,31 +85,20 @@ function Directory({ screen, select }: { screen: Screen; select: (id: string) =>
   );
   return (
     <>
-      <Tabs
-        items={["캐릭터 목록", "조직도"]}
-        active={org ? "조직도" : "캐릭터 목록"}
-        onChange={(s) => go(s === "조직도" ? s : "캐릭터 관리")}
-      />
+      <Tabs items={["캐릭터 목록", "조직도"]} active={org ? "조직도" : "캐릭터 목록"} onChange={(s) => go(s === "조직도" ? s : "캐릭터 관리")} />
       {portraitError && <p role="alert">{portraitError}</p>}
       {org ? (
         <section className="panel org-panel">
           <div className="org-team-tabs" role="group">
             {teams.map((t) => (
-              <button
-                key={t}
-                className={team === t ? "active" : ""}
-                aria-pressed={team === t}
-                onClick={() => change(t)}
-              >
+              <button key={t} className={team === t ? "active" : ""} aria-pressed={team === t} onClick={() => change(t)}>
                 {t}
               </button>
             ))}
           </div>
           <div className="org-team-heading">
             <h2>{team}</h2>
-            <small>
-              현재 인원 {members.length} / {total}명
-            </small>
+            <small>현재 인원 {members.length} / {total}명</small>
           </div>
           <div className="org-progress">
             <span style={{ width: (100 * members.length) / total + "%" }} />
@@ -126,15 +110,15 @@ function Directory({ screen, select }: { screen: Screen; select: (id: string) =>
                 <section key={r.id} className={"org-rank " + (r.capacity > 1 ? "wide" : i === 2 ? "single-tail" : "")}>
                   <div className="org-rank-head">
                     <span>{r.rank_name === "과장" ? "과장 (조장)" : r.rank_name}</span>
-                    <small>
-                      {group.length} / {r.capacity}
-                    </small>
+                    <small>{group.length} / {r.capacity}</small>
                   </div>
                   <div className={"org-people " + (r.capacity === 1 ? "single" : "")}>
                     {Array.from({ length: Math.max(r.capacity, group.length) }, (_, j) =>
                       group[j] ? (
                         <button key={j} className="org-person" onClick={() => select(group[j].id)}>
-                          <span className="org-portrait">{urls[group[j].id] ? <img src={urls[group[j].id]} alt="" /> : group[j].name.slice(-2)}</span>
+                          <span className="org-portrait">
+                            {urls[group[j].id] ? <img src={urls[group[j].id]} alt="" /> : group[j].name.slice(-2)}
+                          </span>
                           <b>{group[j].name}</b>
                         </button>
                       ) : (
@@ -155,19 +139,8 @@ function Directory({ screen, select }: { screen: Screen; select: (id: string) =>
       ) : (
         <section className="panel char-list">
           <div className="char-filter">
-            <input
-              id="character-search"
-              placeholder="이름 검색"
-              aria-label="이름 검색"
-              value={query}
-              onChange={(e) => search(e.target.value)}
-            />
-            <select
-              id="character-team-filter"
-              aria-label="소속 필터"
-              value={filter}
-              onChange={(e) => choose(e.target.value)}
-            >
+            <input id="character-search" placeholder="이름 검색" aria-label="이름 검색" value={query} onChange={(e) => search(e.target.value)} />
+            <select id="character-team-filter" aria-label="소속 필터" value={filter} onChange={(e) => choose(e.target.value)}>
               {["전체 소속", ...teams, "무소속"].map((t) => (
                 <option key={t}>{t}</option>
               ))}
@@ -223,17 +196,11 @@ function Invites({ screen, detail, select }: { screen: Screen; detail: string; s
   if (detail)
     return (
       <>
-        <Block
-          title={invite ? "초대 코드 상세" : "초대 코드 생성"}
-          tools={invite?.used_by && <span className="label end">사용 완료</span>}
-        >
-          <form
-            id="ops-invite-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void save();
-            }}
-          >
+        <Block title={invite ? "초대 코드 상세" : "초대 코드 생성"} tools={invite?.used_by && <span className="label end">사용 완료</span>}>
+          <form id="ops-invite-form" onSubmit={(e) => {
+            e.preventDefault();
+            void save();
+          }}>
             <div className="field">
               <label>초대 코드</label>
               <input value={invite?.code ?? ""} placeholder="저장 시 24자리 코드 자동 생성" readOnly />
@@ -242,9 +209,7 @@ function Invites({ screen, detail, select }: { screen: Screen; detail: string; s
               <label>가입 가능 진영</label>
               <select value={site} disabled={!!invite} onChange={(e) => change(e.target.value as Faction)}>
                 {factions.map((f) => (
-                  <option key={f} value={f}>
-                    {brand[f]}
-                  </option>
+                  <option key={f} value={f}>{brand[f]}</option>
                 ))}
               </select>
             </div>
@@ -257,12 +222,8 @@ function Invites({ screen, detail, select }: { screen: Screen; detail: string; s
             {error && <p role="alert">{error}</p>}
             {!invite?.used_by && (
               <div className="actions">
-                <button className="btn" type="button" onClick={() => select("")}>
-                  취소
-                </button>
-                <button className="btn primary" disabled={busy}>
-                  저장
-                </button>
+                <button className="btn" type="button" onClick={() => select("")}>취소</button>
+                <button className="btn primary" disabled={busy}>저장</button>
               </div>
             )}
           </form>
@@ -283,20 +244,11 @@ function Invites({ screen, detail, select }: { screen: Screen; detail: string; s
     );
   return (
     <>
-      <Tabs
-        extra="ops-invite-tabs"
-        items={["백일몽", "초자연재난관리국"]}
-        active={faction === "company" ? "백일몽" : brand.agency}
-        onChange={(s) => go(page, s === "백일몽" ? "company" : "agency")}
-      />
-      <Block
-        title="초대 코드 목록"
-        tools={
-          <button className="btn primary" onClick={() => select("new")}>
-            + 코드 생성
-          </button>
-        }
-      >
+      <Tabs extra="ops-invite-tabs" items={["백일몽", "초자연재난관리국"]}
+        active={faction === "company" ? "백일몽" : brand.agency} onChange={(s) => go(page, s === "백일몽" ? "company" : "agency")} />
+      <Block title="초대 코드 목록" tools={
+        <button className="btn primary" onClick={() => select("new")}>+ 코드 생성</button>
+      }>
         {data.invites.length ? (
           data.invites.map((i) => (
             <button key={i.id} className="ops-invite-row" onClick={() => select(i.id)}>
@@ -458,27 +410,15 @@ function Accounts({ data, account, reload }: Screen) {
   return (
     <>
       {root && <SignupRequests reload={reload} />}
-      <Block
-        title="운영 권한 관리"
-        style="permission-panel"
-        tools={
-          <span className="sub">
-            총 {data.accounts.length}개 계정 · 운영 권한 {data.accounts.filter((a) => a.staff).length}개
-          </span>
-        }
-      >
-        <p className="permission-help">
-          CMS 가입자와 기존 러너에게 운영 권한을 부여할 수 있습니다. 권한을 받으면 같은 아이디로 양 진영에 로그인할 수 있습니다.
-        </p>
+      <Block title="운영 권한 관리" style="permission-panel" tools={
+        <span className="sub">
+          총 {data.accounts.length}개 계정 · 운영 권한 {data.accounts.filter((a) => a.staff).length}개
+        </span>
+      }>
+        <p className="permission-help">CMS 가입자와 기존 러너에게 운영 권한을 부여할 수 있습니다. 권한을 받으면 같은 아이디로 양 진영에 로그인할 수 있습니다.</p>
         <div className="permission-search-wrap">
           <label htmlFor="permission-search">ID / 캐릭터 이름 검색</label>
-          <input
-            type="search"
-            id="permission-search"
-            placeholder="아이디 또는 캐릭터 이름 입력"
-            value={query}
-            onChange={(e) => search(e.target.value)}
-          />
+          <input type="search" id="permission-search" placeholder="아이디 또는 캐릭터 이름 입력" value={query} onChange={(e) => search(e.target.value)} />
           <span className="permission-search-icon">⌕</span>
         </div>
         {photos.error && <p role="alert">{photos.error}</p>}
@@ -508,14 +448,9 @@ function Accounts({ data, account, reload }: Screen) {
                 {a.root ? (
                   <span className="permission-root">기본 관리자</span>
                 ) : (
-                  <button
-                    className={"permission-toggle " + ((changes[a.id] ?? a.staff) ? "active" : "")}
-                    disabled={!root || busy}
-                    aria-label={a.login + " 운영 권한"}
-                    onClick={() => flip(a.id, a.staff)}
-                    role="switch"
-                    aria-checked={changes[a.id] ?? a.staff}
-                  >
+                  <button className={"permission-toggle " + ((changes[a.id] ?? a.staff) ? "active" : "")}
+                    disabled={!root || busy} aria-label={a.login + " 운영 권한"} onClick={() => flip(a.id, a.staff)}
+                    role="switch" aria-checked={changes[a.id] ?? a.staff}>
                     <span className="permission-toggle-track">
                       <i />
                     </span>
@@ -576,9 +511,7 @@ function Logs({ data }: Screen) {
           <select aria-label="진영" onChange={(e) => filter(e.target.value)}>
             <option value="">전체 진영</option>
             {factions.map((f) => (
-              <option key={f} value={f}>
-                {brand[f]}
-              </option>
+              <option key={f} value={f}>{brand[f]}</option>
             ))}
           </select>
           <select aria-label="유형" onChange={(e) => kind(e.target.value)}>
@@ -631,9 +564,7 @@ export default function Admin(screen: Screen) {
         : (common[page] ?? separate[page] ?? page);
   const tasks = data.tasks.filter((t) => (page === "공동 괴담" ? t.joint : !t.joint));
   const newButton = (label: string) => (
-    <button className="btn primary" onClick={() => select("new")}>
-      + {label}
-    </button>
+    <button className="btn primary" onClick={() => select("new")}>+ {label}</button>
   );
   const person = data.people.find((p) => p.id === detail);
   const photos = usePortraits(person ? [person.id] : []);
@@ -647,12 +578,7 @@ export default function Admin(screen: Screen) {
     if (person)
       return (
         <>
-          <Tabs
-            items={["캐릭터 정보", "계정 정보", "활동 이력"]}
-            extra="ops-account-tabs"
-            active={tab}
-            onChange={change}
-          />
+          <Tabs items={["캐릭터 정보", "계정 정보", "활동 이력"]} extra="ops-account-tabs" active={tab} onChange={change} />
           {tab === "캐릭터 정보" ? (
             <div className="char-editor">
               <Block title="기본 정보">
@@ -704,9 +630,7 @@ export default function Admin(screen: Screen) {
         <Block title="홈 화면 팁 목록" tools={newButton("팁 등록")}>
           {data.tips.length
             ? data.tips.map((tip, i) => (
-                <div className="ops-log-row" key={i}>
-                  {tip}
-                </div>
+                <div className="ops-log-row" key={i}>{tip}</div>
               ))
             : empty}
         </Block>
@@ -727,22 +651,18 @@ export default function Admin(screen: Screen) {
                         {n.enabled ? "ON / 정상" : "OFF / 통신 장애"}
                       </span>
                     </div>
-                    <button
-                      className="btn primary"
-                      disabled={changing}
-                      onClick={async () => {
-                        lock(true);
-                        report("");
-                        try {
-                          await save(n.site, "network", { enabled: !n.enabled });
-                          screen.reload();
-                        } catch (e) {
-                          report(message(e));
-                        } finally {
-                          lock(false);
-                        }
-                      }}
-                    >
+                    <button className="btn primary" disabled={changing} onClick={async () => {
+                      lock(true);
+                      report("");
+                      try {
+                        await save(n.site, "network", { enabled: !n.enabled });
+                        screen.reload();
+                      } catch (e) {
+                        report(message(e));
+                      } finally {
+                        lock(false);
+                      }
+                    }}>
                       {n.enabled ? "DM 잠금" : "DM 잠금 해제"}
                     </button>
                   </div>
@@ -750,14 +670,9 @@ export default function Admin(screen: Screen) {
               ))}
             </div>
           </Block>
-          <Block
-            title="홈 화면 팁 관리"
-            tools={
-              <button className="btn" onClick={() => go("홈 화면 팁")}>
-                관리
-              </button>
-            }
-          >
+          <Block title="홈 화면 팁 관리" tools={
+            <button className="btn" onClick={() => go("홈 화면 팁")}>관리</button>
+          }>
             {data.tips.length ? data.tips.map((t, i) => <p key={i}>{t}</p>) : empty}
           </Block>
         </>
@@ -818,9 +733,7 @@ export default function Admin(screen: Screen) {
                     </span>
                     <span className="shop-list-copy">
                       <b>{p.title}</b>
-                      <small>
-                        {p.category} / 옵션 {p.options.length}개
-                      </small>
+                      <small>{p.category} / 옵션 {p.options.length}개</small>
                     </span>
                     <strong className="shop-list-price">{money(p.options[0]?.price)}</strong>
                   </button>
@@ -845,11 +758,8 @@ export default function Admin(screen: Screen) {
       );
     if (page === "괴담" || page === "공동 괴담")
       return (
-        <Block
-          title={page === "괴담" ? "업무 목록" : "공동 괴담 목록"}
-          help={page === "괴담" ? <GradeHelp admin grades={data.grades} /> : undefined}
-          tools={newButton("업무 등록")}
-        >
+        <Block title={page === "괴담" ? "업무 목록" : "공동 괴담 목록"}
+          help={page === "괴담" ? <GradeHelp admin grades={data.grades} /> : undefined} tools={newButton("업무 등록")}>
           {tasks.length ? (
             <>
               <div className="task-list-head">
@@ -905,17 +815,13 @@ export default function Admin(screen: Screen) {
                         </>
                       )}
                       <td>
-                        <button className="btn" onClick={() => select(r.id)}>
-                          상세
-                        </button>
+                        <button className="btn" onClick={() => select(r.id)}>상세</button>
                       </td>
                     </tr>
                   ))
                 ) : (
                   <tr>
-                    <td className="empty" colSpan={notice ? 4 : 3}>
-                      등록된 데이터가 없습니다.
-                    </td>
+                    <td className="empty" colSpan={notice ? 4 : 3}>등록된 데이터가 없습니다.</td>
                   </tr>
                 )}
               </tbody>
@@ -933,13 +839,10 @@ export default function Admin(screen: Screen) {
           <p className="sub admin-scope">{common[page] ? "통합 운영" : brand[faction]}</p>
           <h1>
             {detail ? (
-              <button
-                className="admin-back-title"
-                onClick={() => {
-                  select("");
-                  change("캐릭터 정보");
-                }}
-              >
+              <button className="admin-back-title" onClick={() => {
+                select("");
+                change("캐릭터 정보");
+              }}>
                 ‹ {name}
               </button>
             ) : (

@@ -48,9 +48,7 @@ export function AliasField({ person, reload }: { person: Person; reload: () => v
       <div className="alias-edit">
         <input id="character-alias" value={draft} disabled={busy} onChange={(e) => edit(e.target.value)} />
         {draft.trim() !== (person.alias ?? "") && (
-          <button type="button" className="btn primary" disabled={busy} onClick={save}>
-            저장
-          </button>
+          <button type="button" className="btn primary" disabled={busy} onClick={save}>저장</button>
         )}
       </div>
       {error && <p role="alert">{error}</p>}
@@ -145,7 +143,9 @@ export function AccountPanel({ info }: { info: Info }) {
   if (info.reset) fields.push(["비밀번호 변경", "다음 로그인 시 변경 필요"]);
   return (
     <section className="panel">
-      <div className="panelhead"><h2>계정 정보</h2></div>
+      <div className="panelhead">
+        <h2>계정 정보</h2>
+      </div>
       <dl className="ops-def">
         {fields.map(([label, text]) => (
           <div key={label}>

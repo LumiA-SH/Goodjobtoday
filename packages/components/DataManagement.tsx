@@ -8,18 +8,9 @@ const scopes = [
 
 function DataButtons({ scope, label }: { scope: string; label: string }) {
   return (
-    <div
-      className="ops-data-buttons"
-      role="group"
-      aria-label={label}
-      title="데이터 가져오기와 내보내기는 아직 지원되지 않습니다."
-    >
-      <button className="btn" type="button" data-scope={scope} disabled>
-        내보내기
-      </button>
-      <button className="btn primary" type="button" data-scope={scope} disabled>
-        가져오기
-      </button>
+    <div className="ops-data-buttons" role="group" aria-label={label} title="데이터 가져오기와 내보내기는 아직 지원되지 않습니다.">
+      <button className="btn" type="button" data-scope={scope} disabled>내보내기</button>
+      <button className="btn primary" type="button" data-scope={scope} disabled>가져오기</button>
     </div>
   );
 }

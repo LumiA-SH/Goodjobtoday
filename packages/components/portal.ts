@@ -1,6 +1,22 @@
+import type { ManualVersion } from "./Manual";
 import type { Account, Person, Seat, Profile } from "../types";
 export type Faction = "agency" | "company";
-export type Member = Profile & { team: string; rank: string; maximum: number };
+export type Condition = {
+  id: string;
+  type: "loss" | "wound" | "timed";
+  kind: string;
+  description: string;
+  penalty?: string;
+  remaining?: string;
+  part?: `${"left" | "right"}${"Forearm" | "LowerLeg" | "Eye" | "Ear"}`;
+};
+export type Member = Profile & {
+  team: string;
+  rank: string;
+  maximum: number;
+  baseStats?: number[];
+  conditions?: Condition[];
+};
 export type Entry = { id: string; title: string; body: string; date: string; category: string };
 export type Task = Entry & {
   code: string;
@@ -9,6 +25,16 @@ export type Task = Entry & {
   status: string;
   visible: boolean;
   joint: boolean;
+  manualVersions?: ManualVersion[];
+};
+
+export type Assignment = {
+  taskId: string;
+  status: "queued" | "recruiting" | "ready" | "in_progress";
+  participants: { id: string; name: string }[];
+  imageUrl?: string;
+  queuePosition?: number;
+  deadline?: string;
 };
 export type Product = {
   id: string;
@@ -27,6 +53,7 @@ export type PortalData = {
   calendar: Entry[];
   grades: { id: string; name: string; description: string; color: string; ink: string }[];
   tasks: Task[];
+  assignment?: Assignment | null;
   products: Product[];
   invites: { id: string; code: string; enabled: boolean; used_by: string | null; name: string; date: string }[];
   accounts: { id: string; site: Faction | null; name: string; login: string; staff: boolean; root: boolean }[];

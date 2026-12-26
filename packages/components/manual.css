@@ -1,0 +1,109 @@
+.manual-board-head span:last-child {
+  text-align: right;
+}
+
+.recordView img {
+  max-width: 100%;
+  height: auto;
+}
+
+.recordView table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+#app .recordView button[data-redacted="true"] {
+  display: inline;
+  background: #28232c;
+  color: transparent;
+  font: inherit;
+  text-align: inherit;
+  margin: 0;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+}
+
+.recordView [data-redacted="true"]:not([data-revealed="true"]) * {
+  color: transparent !important;
+}
+
+#app .recordView button[data-revealed="true"] {
+  background: #eae6ed;
+  color: inherit;
+}
+
+@media (width < 1080px) {
+  #app #main .recordView {
+    width: 100%;
+    padding: 16px;
+    max-height: none;
+    overflow-wrap: anywhere;
+    line-height: 1.75;
+    font-size: 14px;
+  }
+
+  .reader-back {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    color: inherit;
+    padding: 0;
+    border: none;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .recordView header,
+  .recordView .docActions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .recordView h2 {
+    font-size: 19px;
+    margin: 0;
+  }
+
+  .recordView .byline {
+    font-size: 12px;
+    color: var(--muted);
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .recordView h3 {
+    font-size: 16px;
+    margin: 18px 0 6px;
+  }
+
+  .recordView p {
+    margin: 5px 0;
+  }
+
+  .recordView details {
+    padding: 10px 12px;
+    background: var(--soft);
+    margin: 6px 0;
+    border-radius: 8px;
+  }
+
+  .recordView summary {
+    font-weight: 650;
+    cursor: pointer;
+  }
+
+  .recordView select {
+    width: auto;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 7px;
+    font-size: 13px;
+    background: var(--surface);
+  }
+}

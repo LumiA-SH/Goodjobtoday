@@ -133,8 +133,10 @@ dialog.directory-overlay::backdrop {
   }
 }
 
-@media (min-width: 1080px) {
-  #app #main .staff-home .home-notice {
-    grid-column: 1 / -1;
-  }
+.main .product-detail-head {
+  position: sticky;
+  top: var(--product-sticky-top, 64px);
+  z-index: 24;
+  isolation: isolate;
+  min-height: 42px;
 }

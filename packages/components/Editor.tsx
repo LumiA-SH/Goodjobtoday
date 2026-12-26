@@ -72,15 +72,8 @@ export function Editor({ screen, detail, close }: { screen: Screen; detail: stri
   const field = (key: string, label: string, type = "text", initial = "", required = true) => (
     <div className="field">
       <label htmlFor={key}>{label}</label>
-      <input
-        id={key}
-        name={key}
-        type={type}
-        min={type === "number" ? 0 : undefined}
-        maxLength={type === "text" ? 100 : undefined}
-        defaultValue={initial}
-        required={required}
-      />
+      <input id={key} name={key} type={type} min={type === "number" ? 0 : undefined}
+        maxLength={type === "text" ? 100 : undefined} defaultValue={initial} required={required} />
     </div>
   );
   const area = (id: string, label: string) => (
@@ -94,9 +87,7 @@ export function Editor({ screen, detail, close }: { screen: Screen; detail: stri
     <>
       {error && <p role="alert">{error}</p>}
       <div className={actionClass}>
-        <button type="button" className={product || tip ? "btn" : "btn pcExtra"} onClick={close}>
-          취소
-        </button>
+        <button type="button" className={product || tip ? "btn" : "btn pcExtra"} onClick={close}>취소</button>
         <button className="btn primary" disabled={busy}>
           {kind === "task" ? (
             <>
@@ -164,9 +155,7 @@ export function Editor({ screen, detail, close }: { screen: Screen; detail: stri
               <select name="grade">
                 <option value="">미정</option>
                 {data.grades.map((g) => (
-                  <option key={g.id} value={g.id}>
-                    {g.name}
-                  </option>
+                  <option key={g.id} value={g.id}>{g.name}</option>
                 ))}
               </select>
             </div>
@@ -182,14 +171,10 @@ export function Editor({ screen, detail, close }: { screen: Screen; detail: stri
         <section className="panel">
           <div className="panelhead">
             <h2>옵션</h2>
-            <button
-              type="button"
-              className="btn primary"
-              onClick={() => {
-                pick(count);
-                change(count + 1);
-              }}
-            >
+            <button type="button" className="btn primary" onClick={() => {
+              pick(count);
+              change(count + 1);
+            }}>
               + 옵션 추가
             </button>
           </div>

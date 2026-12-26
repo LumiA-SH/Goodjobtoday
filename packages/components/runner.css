@@ -8874,7 +8874,7 @@ body.manual-view-open .manual-menu-layer .app-menu {
   overflow-wrap: anywhere;
 }
 
-/* 반응형 통합 시안 v0.12 · 태블릿과 데스크톱 */
+/* 반응형 통합 시안 v0.22 · 태블릿과 데스크톱 */
 @media (min-width: 760px) {
   #app .wide,
   #app .sidebar {
@@ -8938,15 +8938,10 @@ body.manual-view-open .manual-menu-layer .app-menu {
     gap: 12px;
   }
   #app .home-duty {
-    grid-area: 1/1/3/2;
     display: flex;
     flex-direction: column;
   }
-  #app .home-notice {
-    grid-area: 3/1/5/2;
-  }
   #app .home-wallet {
-    grid-area: 2/2;
     height: 54px;
   }
   #app .wide {
@@ -8959,9 +8954,6 @@ body.manual-view-open .manual-menu-layer .app-menu {
   }
   #app .home-notice .listrow:last-child {
     border: 0;
-  }
-  #app .inbox {
-    grid-area: 3/2/5/3;
   }
   #app .inbox .sectionhead b {
     color: #b34255;
@@ -10622,5 +10614,123 @@ body.manual-view-open .manual-menu-layer .app-menu {
   #app #main[data-page=profile] .profile-hero {
     padding-block: 10px;
     gap: 6px;
+  }
+}
+
+.assignment-col {
+  display: contents;
+}
+
+@media (min-width: 1080px) {
+  #app #main .assignment-col {
+    grid-area: 1/1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-self: start;
+  }
+  #app #main .assignment-col .home-duty,
+  #app #main .assignment-col .home-notice {
+    flex: none;
+    width: 100%;
+  }
+}
+
+@media (min-width: 760px) {
+  #app #main .home-v5 .home-duty:has(.duty-assigned) {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+  }
+  #app #main .home-duty .duty-assigned {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    flex: 1 0 auto;
+  }
+  #app #main .home-v5 .home-duty .duty-image {
+    display: block;
+    position: relative;
+    flex: none;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: 3/1;
+    overflow: hidden;
+  }
+  #app #main .home-duty .duty-image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  #app #main .duty-title {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #app #main .duty-title h3 {
+    font-size: 19px;
+    line-height: 1.4;
+    margin: 0;
+    white-space: normal;
+  }
+  .brief-id {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--muted);
+    font-size: 12px;
+  }
+  .brief-id .grade-badge {
+    position: static;
+    padding: 4px 8px;
+    font-size: 12px;
+  }
+  .duty-brief {
+    font-size: 14px;
+    line-height: 1.65;
+    word-break: keep-all;
+    overflow-wrap: anywhere;
+  }
+  .duty-brief p {
+    margin: 0 0 14px;
+    color: var(--ink);
+  }
+  .duty-roster {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 12px 14px;
+    background: var(--soft);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+  #app #main .home-duty .duty-bottom {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+}
+
+@media (min-width: 1080px) {
+  #app #main .assignment-col .inbox,
+  #app #main .assignment-col .home-wallet {
+    flex: none;
+    min-width: 0;
+    width: 100%;
+  }
+  #app #main .home-v5:has(.assignment-col) {
+    grid-template-rows: auto;
+    align-items: start;
+  }
+  #app #main .home-v5 .assignment-col .home-duty:has(.duty-idle) {
+    min-height: clamp(230px,29vh,330px);
+  }
+  #app #main .home-v5 .assignment-col {
+    gap: clamp(10px,1.6vh,16px);
   }
 }
