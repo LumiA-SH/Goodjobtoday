@@ -197,7 +197,7 @@ export function Panel({ page, site, id, go }: Props) {
         ? a.kind === "괴담"
         : a.kind === page,
   );
-  const empty = <p className="sub">등록된 데이터가 없습니다.</p>;
+  const empty = <p className="empty">등록된 데이터가 없습니다.</p>;
   const action = (label: string, fn: () => PromiseLike<unknown>) => (
     <button className="btn small" disabled={busy} onClick={() => run(fn)}>{label}</button>
   );

@@ -419,6 +419,9 @@ button {
 .table td:last-child {
   text-align: right;
 }
+.admin14 .table td.empty[colspan] {
+  text-align: center;
+}
 .table td strong {
   display: block;
   font-weight: 700;
@@ -1338,6 +1341,9 @@ button {
 /* v0.15: character portrait and editor layout */
 .admin14 .char-editor {
   max-width: 900px;
+}
+.admin14 #character-list > .empty {
+  grid-column: 1 / -1;
 }
 .admin14 #character-list {
   display: grid;
@@ -2930,6 +2936,9 @@ button {
   vertical-align: middle;
   overflow-wrap: anywhere;
   word-break: keep-all;
+}
+.grade-guide-table td[colspan] {
+  text-align: center;
 }
 .grade-guide-table thead th {
   position: sticky;

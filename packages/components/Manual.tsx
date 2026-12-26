@@ -183,19 +183,17 @@ export function Manual({ screen }: { screen: Screen }) {
                 </button>
               );
             })}
-            {!rows.length && <p className="manual-board-empty" role="status">해당 매뉴얼이 없습니다.</p>}
+            {!rows.length && (
+              <div className={split ? "empty" : "manual-board-empty"} role="status">
+                {split && <Icon name="tasks" />}
+                <span>{term ? "검색 결과가 없습니다." : "해당 매뉴얼이 없습니다."}</span>
+                {term && split && <p className="sub">검색어를 확인해 주세요.</p>}
+              </div>
+            )}
           </section>
         </div>
       )}
-      {task ? <Reader key={task.id} task={task} /> : split && (
-        <article className="card recordView">
-          <div className="empty">
-            <Icon name="tasks" />
-            <b>검색 결과가 없습니다.</b>
-            <p className="sub">검색어를 확인해 주세요.</p>
-          </div>
-        </article>
-      )}
+      {task && <Reader key={task.id} task={task} />}
     </>
   );
 }

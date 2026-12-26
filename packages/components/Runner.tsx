@@ -741,9 +741,6 @@ export default function Runner(screen: Screen) {
             </div>
             {restricted}
           </section>
-          <section className="card dm-panel dm-thread-placeholder dm-empty">
-            <Empty label="대화를 선택하세요." icon="dm" />
-          </section>
         </div>
       </>
     );

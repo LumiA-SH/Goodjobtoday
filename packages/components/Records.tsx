@@ -295,7 +295,7 @@ function DirectMessages({ screen, messages, error, reload }: {
             <Thread key={"room-" + target.key} messages={messages.filter((m) => roomKey(m) === target.key).reverse()} />
             {target.person && <Composer key={target.person.id} peer={target.person.id} enabled={data.dm} reload={reload} />}
           </section>
-        ) : split && (
+        ) : split && rows.length > 0 && (
           <section className="card dm-panel dm-thread-placeholder dm-empty">
             <div className="empty">
               <Icon name="dm" />
