@@ -66,3 +66,75 @@ dialog.directory-overlay:not([open]) {
 dialog.directory-overlay::backdrop {
   background: transparent;
 }
+
+.profile-history .history-row .sub {
+  display: block;
+}
+
+.profile-portrait-controls {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.profile-account .portrait-actions {
+  margin: 0;
+}
+
+#app #main .profile-record-layout > .profile-account {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+#app #main .profile-record-layout > .profile-account button {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+}
+
+#app #main .profile-account .sectionhead {
+  margin: 0;
+}
+
+.main .work-entry .work-foot {
+  margin-top: auto;
+}
+
+.main .detail-description,
+.main .notice-detail .message-body,
+.main .work-copy {
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 760px) {
+  body {
+    --app-width: 100vw;
+  }
+  #app #main[data-page=registration] .auth-v20 {
+    max-width: 460px;
+    margin-inline: auto;
+  }
+  #app #main .profile-hero-photo .portrait-empty {
+    position: absolute;
+    inset: 0;
+    aspect-ratio: auto;
+  }
+  #app #main .profile-record-layout > .profile-account {
+    grid-column: 1 / -1;
+    grid-template-columns: auto minmax(0, 1.4fr) repeat(2, minmax(0, 1fr));
+    align-items: end;
+  }
+  #app #main .profile-record-layout:not(:has(.profile-stats)) > .profile-hero {
+    grid-column: 1 / -1;
+  }
+  #app #main .profile-account p {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1080px) {
+  #app #main .staff-home .home-notice {
+    grid-column: 1 / -1;
+  }
+}

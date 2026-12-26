@@ -38,7 +38,8 @@ export type Screen = {
   page: string;
   faction: Faction;
   account: Account;
-  go: (label: string, site?: Faction) => void;
+  selection?: string;
+  go: (label: string, site?: Faction, selection?: string) => void;
   reload: () => void;
   logout: () => void;
 };

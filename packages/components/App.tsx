@@ -2,7 +2,7 @@ import { AdminSidebar } from "./AdminSidebar";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, useLocation, useNavigate } from "react-router";
 import { useState, useEffect } from "react";
-import { useIdentity } from "../hooks";
+import { useIdentity, useLayout } from "../hooks";
 import { titles } from "../constants";
 import { Icon } from "./Icon";
 import { adminPages, brand, common, separate, factions, pages, type PortalData, type Faction } from "./portal";
@@ -26,6 +26,7 @@ function Portal({ id, site }: { id: string; site: Site }) {
   const [pending, setPending] = useState(false);
   const [open, toggle] = useState(false);
   const navigate = useNavigate();
+  const { wide } = useLayout();
 
   const location = useLocation();
   const admin = site === "admin";
@@ -103,6 +104,9 @@ function Portal({ id, site }: { id: string; site: Site }) {
     toggle(false);
   }, [location.key]);
   useEffect(() => {
+    if (wide && !admin) toggle(false);
+  }, [wide, admin]);
+  useEffect(() => {
     const close = (e: KeyboardEvent) => {
       if (e.key === "Escape") toggle(false);
     };
@@ -110,9 +114,9 @@ function Portal({ id, site }: { id: string; site: Site }) {
     return () => window.removeEventListener("keydown", close);
   }, []);
   const logout = () => void database().auth.signOut({ scope: "local" });
-  const go = (label: string, target = faction) => {
+  const go = (label: string, target = faction, selection?: string) => {
     if (target !== faction) update(undefined);
-    navigate("/" + label + (admin ? "?site=" + target : ""));
+    navigate("/" + label + (admin ? "?site=" + target : ""), { state: { selection } });
     toggle(false);
   };
   if (pending)
@@ -141,7 +145,8 @@ function Portal({ id, site }: { id: string; site: Site }) {
       </div>
     );
   if (!data || !account) return <p className="empty">불러오는 중…</p>;
-  const screen = { page, faction, data, go, reload, account, logout };
+  const selection = typeof location.state?.selection === "string" ? location.state.selection : undefined;
+  const screen = { page, selection, faction, data, go, reload, account, logout };
   const body = (
     <Suspense fallback={<p className="empty">불러오는 중…</p>}>
       {admin ? <Admin key={location.key} {...screen} /> : <Runner key={location.key} {...screen} />}
@@ -176,20 +181,22 @@ function Portal({ id, site }: { id: string; site: Site }) {
               ×
             </button>
           </div>
-          <div className="sidelabel">통합 운영</div>
-          {menu(common)}
-          {factions.map((f) => (
-            <Fragment key={f}>
-              <div className="sidelabel faction-label">{brand[f]}</div>
-              {menu(separate, f)}
-            </Fragment>
-          ))}
-          <div className="admin-account">
-            <div className="admin-account-copy">
-              <strong>{account.display_name}</strong>
-              <small>{data.accounts.find((a) => a.id === id)?.login}</small>
+          <div className="adminPages">
+            <div className="sidelabel">통합 운영</div>
+            {menu(common)}
+            {factions.map((f) => (
+              <Fragment key={f}>
+                <div className="sidelabel faction-label">{brand[f]}</div>
+                {menu(separate, f)}
+              </Fragment>
+            ))}
+            <div className="admin-account">
+              <div className="admin-account-copy">
+                <strong>{account.display_name}</strong>
+                <small>{data.accounts.find((a) => a.id === id)?.login}</small>
+              </div>
+              <button onClick={logout}>로그아웃</button>
             </div>
-            <button onClick={logout}>로그아웃</button>
           </div>
         </AdminSidebar>
         <button className="admin-scrim" onClick={() => toggle(false)} aria-label="메뉴 닫기" />
@@ -252,22 +259,17 @@ function Portal({ id, site }: { id: string; site: Site }) {
                   ? "업무망 정상 운영"
                   : "사내망 정상 운영"}
           </span>
-          <button className="top-icon" aria-label="전체 메뉴" aria-expanded={open} onClick={() => toggle(!open)}>
+          <button className="top-icon" aria-label={open ? "전체 메뉴 닫기" : "전체 메뉴 열기"} aria-expanded={open} onClick={() => toggle(!open)}>
             <Icon name={open ? "close" : "menu"} />
           </button>
         </div>
       </header>
-      <aside className="sidebar">
-        <div className="sideheading">WORKSPACE</div>
-        {[0, 1, 2, 3, 4, 5, 6].map((i) => nav(i, "sidenav"))}
+      <aside className="sidebar" aria-label="전체 메뉴">
+        <div className="sideheading">주 메뉴</div>
+        {[0, 1, 2, 3, 4].map((i) => nav(i, "sidenav"))}
+        <div className="sideheading">사내 서비스</div>
+        {[5, 7, 8, 9, 6].map((i) => nav(i, "sidenav"))}
         <div className="sidebottom">
-          <div className="sideprofile row">
-            <span className="avatar sm">{(data.profile?.name ?? account.display_name).slice(-2)}</span>
-            <div className="grow">
-              <b>{data.profile?.name ?? account.display_name}</b>
-              <div className="tiny">{data.profile?.team ?? "운영진"}</div>
-            </div>
-          </div>
           <button className="sidenav" onClick={logout}>
             <Icon name="logout" />
             로그아웃
@@ -278,7 +280,7 @@ function Portal({ id, site }: { id: string; site: Site }) {
         {body}
       </main>
       <nav className="bottomnav">{[0, 1, 2, 3, 4].map((i) => nav(i, "navitem"))}</nav>
-      {open && (
+      {!wide && open && (
         <div className="menu-layer">
           <div className="menu-shade" onClick={() => toggle(false)} />
           <nav className="app-menu" aria-label="전체 메뉴">

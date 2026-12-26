@@ -1431,6 +1431,7 @@ button {
   cursor: pointer;
 }
 .admin14 .identity-fields {
+  container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
@@ -1503,6 +1504,12 @@ button {
   .admin14 .char-row-edit {
     font-size: 11px;
   }
+  .admin14 .identity-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (max-width: 250px) {
   .admin14 .identity-pair {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2112,7 +2119,7 @@ button {
     color: #79747f;
   }
   .admin14 .task-list-count:before {
-    content: "참여 / 대기 ";
+    content: "모집 인원 ";
     margin-right: 6px;
   }
   .admin14 .task-roster-active .task-member {
@@ -3793,7 +3800,7 @@ button {
   height: 100%;
   overflow: auto;
   display: flex;
-  align-items: center;
+  align-items: safe center;
   justify-content: center;
   padding: 40px 20px;
   background: #f4f5f7;
@@ -4442,5 +4449,123 @@ button {
 
   .sidebar-resizer {
     display: none;
+  }
+}
+
+.adminPages {
+  display: contents;
+}
+
+.admin14 .permission-name,
+.admin14 .permission-save-note,
+.admin14 .ops-log-row,
+.admin14 .ops-account-head {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .admin14 .pcExtra {
+    display: none;
+  }
+}
+
+@media (min-width: 601px) {
+  .admin14 .mobileText {
+    display: none;
+  }
+
+  .admin14 .side {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    padding-bottom: 8px;
+  }
+
+  .admin14 .side .adminPages {
+    display: block;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .admin14 .side .preview-nav {
+    margin-top: 8px;
+    padding-top: 4px;
+    flex: none;
+  }
+
+  .admin14 .preview-nav .sidelabel {
+    padding-top: 5px;
+  }
+
+  .admin14 .side .preview-nav-button {
+    min-height: 36px;
+    padding: 7px 9px;
+  }
+
+  .admin14 .permission-panel {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .admin14 .permission-panel > :is(.permission-list-header, .permission-list) {
+    order: 1;
+  }
+
+  .admin14 .permission-actions {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: #fff;
+    box-shadow: 0 -12px 0 #fff, 0 6px 10px #29202c06;
+    border-bottom: 1px solid #dedee5;
+    padding: 10px 0;
+    margin: 0 0 10px;
+  }
+
+  .admin14 .permission-toggle {
+    scroll-margin-top: 85px;
+  }
+
+  .admin14 .actions > .danger {
+    margin-right: auto;
+  }
+
+  .admin14 .workspace :is(.char-save, .editor-actions) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    position: sticky;
+    bottom: 0;
+    padding: 12px 0;
+    background: #fff;
+    z-index: 4;
+    border-top: 1px solid #e2dfe6;
+    box-shadow: 0 12px 0 white, 0 -6px 10px #33263c05;
+  }
+
+  .admin14 .workspace :is(.char-save, .editor-actions) .btn {
+    flex: none;
+    width: auto;
+    min-width: 90px;
+    min-height: 40px;
+  }
+
+  .admin14 .workspace :is(input, textarea, select) {
+    scroll-margin-bottom: 85px;
+  }
+}
+
+@media (min-width: 601px) and (max-height: 300px) {
+  .admin14 .side {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .admin14 .side .adminPages {
+    overflow: visible;
   }
 }

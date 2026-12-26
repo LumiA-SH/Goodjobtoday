@@ -1,13 +1,15 @@
 import { PortraitActions, usePortraits } from "./Portrait";
-import type { Person, Seat } from "../types";
+import { DirectoryDialog } from "./DirectoryDialog";
+import { useLayout, useListSelection } from "../hooks";
 import { GradeHelp } from "./GradeHelp";
 import { StaffCharacter } from "./CharacterFields";
-import { Fragment, useState, useEffect, useRef } from "react";
+import { Fragment, useState, useEffect } from "react";
 import { brand, money, date, type Member, type Screen } from "./portal";
 import { Icon } from "./Icon";
 import { subscribe } from "../services";
 import { message } from "../utils";
-import { Records } from "./Records";
+import { HomeInbox, Records, useRecords } from "./Records";
+import { Shop } from "./Catalog";
 import "./runner-extras.css";
 
 function Empty({ label, desc, icon = "inbox" }: { label: string; desc?: string; icon?: string }) {
@@ -151,7 +153,7 @@ function fitHome() {
   duty.style.height = "";
   duty.style.minHeight = "";
   const top = nav.getBoundingClientRect().top;
-  if (top <= 0 || main?.querySelector(".stats-expanded, .duty-assigned")) return;
+  if (window.matchMedia("(min-width: 760px)").matches || top <= 0 || main?.querySelector(".stats-expanded, .duty-assigned")) return;
   const excess = Math.ceil(wallet.getBoundingClientRect().bottom + window.scrollY + 6 - top);
   if (excess <= 0) return;
   const height = duty.getBoundingClientRect().height;
@@ -163,7 +165,38 @@ function fitHome() {
     duty.style.height = duty.style.minHeight = target + duty.scrollHeight - duty.clientHeight + "px";
 }
 
+function ProfileHistory({ screen, wide }: { screen: Screen; wide: boolean }) {
+  const { records, error } = useRecords(screen);
+  const history = records?.history;
+  const open = () => screen.go("탐사 이력");
+  return (
+    <section className="card profile-history">
+      <div className="sectionhead">
+        <h2>괴담 조사 이력</h2>
+        <button className="history-all-link" onClick={open}>
+          {history ? (wide ? "전체 보기 (" + history.length + ")" : "총 " + history.length + "건") : "전체 보기"}
+          <Icon name="right" small />
+        </button>
+      </div>
+      {error && <p role="alert">{error}</p>}
+      {!history && !error && <p className="sub">불러오는 중…</p>}
+      {history?.length === 0 && <Empty label="조사 이력이 없습니다." icon="tasks" />}
+      {history?.slice(0, 3).map((h) => (
+        <button className="listrow history-row" key={h.id} onClick={open}>
+          <Icon name="check" small />
+          <span className="grow">
+            <span className="title">{h.title}</span>
+            <span className="sub">{h.code} · 조사 완료</span>
+          </span>
+          <Icon name="right" small />
+        </button>
+      ))}
+    </section>
+  );
+}
+
 function Identity(screen: Screen) {
+  const { wide, split } = useLayout();
   const { data, account, faction, page, go, logout } = screen;
   const p = data.profile;
   const agency = faction === "agency";
@@ -192,7 +225,7 @@ function Identity(screen: Screen) {
           : "오늘도 수고 많으십니다.";
   const [seed] = useState(() => Math.random());
   const tip = data.tips[Math.floor(seed * data.tips.length)];
-  const notice = data.notices[0];
+  const notices = data.notices.slice(0, split ? 3 : 1);
   const createCharacter =
     account.staff && !account.site && !p ? (
       <button className="btn full" onClick={() => go("캐릭터 등록")}>
@@ -228,7 +261,6 @@ function Identity(screen: Screen) {
           </section>
           {p && (
             <>
-              <PortraitActions id={account.id} photos={photos} />
               <Stats profile={p} always />
               <button
                 className="card employee-record profile-points point-profile-trigger"
@@ -242,29 +274,28 @@ function Identity(screen: Screen) {
                   내역 보기 <Icon name="right" small />
                 </span>
               </button>
-              <section className="card">
-                <div className="sectionhead">
-                  <h2>괴담 조사 이력</h2>
-                  <button className="history-all-link" onClick={() => go("탐사 이력")}>
-                    전체 보기 <Icon name="right" small />
-                  </button>
-                </div>
-              </section>
-              <section className="card">
+              <ProfileHistory screen={screen} wide={wide} />
+              <section className="card profile-goods">
                 <div className="sectionhead">
                   <h2>보유 물품</h2>
                 </div>
                 <button className="btn secondary full" onClick={() => go("보유 물품")}>
-                  보유 목록 확인
+                  {wide ? "목록 보기" : "보유 목록 확인"}
                 </button>
               </section>
             </>
           )}
-          <section className="card">
+          <section className="card profile-account">
             <div className="sectionhead">
               <h2>계정</h2>
             </div>
             {createCharacter}
+            {p && (
+              <div className="profile-portrait-controls">
+                <span className="tiny">캐릭터 인장</span>
+                <PortraitActions id={account.id} photos={photos} />
+              </div>
+            )}
             {p && (
               <button
                 className="btn secondary full"
@@ -277,10 +308,10 @@ function Identity(screen: Screen) {
                 푸시 알림 신청
               </button>
             )}
-            {error && <p role="status">{error}</p>}
             <button className="btn secondary full logout-row" onClick={logout}>
               <Icon name="logout" small /> 로그아웃
             </button>
+            {error && <p role="status">{error}</p>}
           </section>
         </div>
       </>
@@ -290,7 +321,7 @@ function Identity(screen: Screen) {
       <div className="compact-pagehead home-greeting">
         <h1>{greeting}</h1>
       </div>
-      <div className="homegrid home-v3 home-v4 home-v5">
+      <div className={"homegrid home-v3 home-v4 home-v5" + (p ? "" : " staff-home")}>
         <div className="home-identity">
           <section className="employee-badge unified-id id-v4" aria-label={agency ? "요원증" : "사원증"}>
             <header className="id-header">
@@ -336,7 +367,14 @@ function Identity(screen: Screen) {
               <h2>내 업무</h2>
             </div>
             <div className="duty-idle">
-              <h3>{p ? "조사 중인 괴담이 없습니다" : "운영진 계정으로 접속 중입니다"}</h3>
+              <div className={wide ? "idle-line" : undefined}>
+                <h3>{p ? "조사 중인 괴담이 없습니다" : "운영진 계정으로 접속 중입니다"}</h3>
+                {wide && (
+                  <button className="btn secondary small" onClick={() => go("괴담")}>
+                    업무 목록 보기 <Icon name="right" small />
+                  </button>
+                )}
+              </div>
               {data.tips.length > 0 && (
                 <div className="duty-tip">
                   <span>TIP.</span>
@@ -352,14 +390,17 @@ function Identity(screen: Screen) {
                 더보기 <Icon name="right" small />
               </button>
             </div>
-            <button className="listrow" onClick={() => go("공지사항")}>
-              <div className="grow">
-                <div className="row" style={{ gap: 7 }}>
-                  {notice && <span className={notice.category === "중요" ? "tag alert" : "tag"}>{notice.category}</span>}
-                  <span className="title">{notice?.title ?? "등록된 공지가 없습니다."}</span>
+            {notices.length === 0 && <p className="sub">등록된 공지가 없습니다.</p>}
+            {notices.map((notice, i) => (
+              <button className={i ? "listrow wide" : "listrow"} key={notice.id} onClick={() => go("공지사항", undefined, notice.id)}>
+                <div className="grow">
+                  <div className="row" style={{ gap: 7 }}>
+                    <span className={notice.category === "중요" ? "tag alert" : "tag"}>{notice.category}</span>
+                    <span className="title">{notice.title}</span>
+                  </div>
                 </div>
-              </div>
-            </button>
+              </button>
+            ))}
           </section>
           {p && (
             <button className="wallet home-wallet" onClick={() => go("포인트")}>
@@ -372,87 +413,14 @@ function Identity(screen: Screen) {
             </button>
           )}
         </div>
+        {split && p && <HomeInbox screen={screen} />}
       </div>
     </>
   );
 }
 
-function DirectoryDialog({ person, rank, photo, agency, close }: {
-  person: Person;
-  rank?: Seat;
-  photo?: string;
-  agency: boolean;
-  close: () => void;
-}) {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [failed, setFailed] = useState("");
-  useEffect(() => {
-    const node = dialog.current;
-    if (!node) return;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    node.showModal();
-    return () => {
-      document.body.style.overflow = overflow;
-      node.close();
-    };
-  }, []);
-
-  const fields = [
-    ["이름", person.name],
-    ["직급", rank?.rank_name ?? "미배정"],
-    ["소속", rank?.team ?? "무소속"],
-    [agency ? "요원번호" : "사원번호", person.number || "—"],
-  ];
-  if (person.alias?.trim()) fields.push([agency ? "요원명" : "동물 가면", person.alias]);
-
-  return (
-    <dialog ref={dialog} className="overlay directory-overlay" aria-labelledby="directory-title" onClose={close}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) event.currentTarget.close();
-      }}>
-      <section className="dialog peer-dialog">
-        <div className="handle" />
-        <div className="row between peer-head">
-          <div>
-            <span className="eyebrow">EMPLOYEE DIRECTORY</span>
-            <h2 id="directory-title">{agency ? "요원정보" : "사원정보"}</h2>
-          </div>
-          <button type="button" className="iconbtn" aria-label="닫기" onClick={() => dialog.current?.close()}>
-            <Icon name="close" small />
-          </button>
-        </div>
-        <div className="peer-id">
-          <div className="peer-portrait">
-            {photo && photo !== failed ? (
-              <img src={photo} alt={person.name + " 인장"} onError={() => setFailed(photo)} />
-            ) : (
-              <div className="portrait-placeholder tone-0">
-                <svg viewBox="0 0 100 130" aria-hidden="true">
-                  <circle cx="50" cy="41" r="22" fill="currentColor" opacity=".42" />
-                  <path d="M11 117V105a39 39 0 0 1 78 0v12z" fill="currentColor" opacity=".42" />
-                </svg>
-                <span>인장 미등록</span>
-              </div>
-            )}
-          </div>
-          <table className="peer-table">
-            <tbody>
-              {fields.map(([label, text]) => (
-                <tr key={label}>
-                  <th scope="row">{label}</th>
-                  <td>{text}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </section>
-    </dialog>
-  );
-}
-
 function Roster({ data, faction, go }: Screen) {
+  const { wide } = useLayout();
   const [peer, select] = useState("");
   const { urls, error } = usePortraits(data.people.map((p) => p.id));
   const person = data.people.find((p) => p.id === peer);
@@ -461,16 +429,19 @@ function Roster({ data, faction, go }: Screen) {
     <>
       <div className="compact-pagehead">
         <h1>
-          <button className="title-back" onClick={() => go("홈")}>
-            <Icon name="left" />
-            조직도
-          </button>
+          {wide ? "조직도" : (
+            <button className="title-back" onClick={() => go("홈")}>
+              <Icon name="left" />
+              조직도
+            </button>
+          )}
         </h1>
         <span className="tiny">
           {faction === "company" ? "현장탐사팀" : "현무"} · {data.seats.reduce((n, s) => n + s.capacity, 0)}석
         </span>
       </div>
       {error && <p role="alert">{error}</p>}
+      {!data.seats.length && <Empty label="등록된 조직이 없습니다." icon="group" />}
       <div className="roster-grid">
         {[...new Set(data.seats.map((s) => s.team))].map((team) => {
           const roles = data.seats.filter((s) => s.team === team);
@@ -532,20 +503,21 @@ function Roster({ data, faction, go }: Screen) {
 export default function Runner(screen: Screen) {
   const { data, page, go, faction } = screen;
   const agency = faction === "agency";
-  const [selected, select] = useState("");
+  const { wide, split } = useLayout();
+  const initial = page === "매뉴얼" || page === "공지사항" ? screen.selection : undefined;
+  const [selected, select] = useListSelection(split, initial);
   const [filter, choose] = useState("전체");
   const [search, query] = useState("");
 
-  const back = (title: string) => (
+  const back = (title: string, showBack = !wide) => showBack ? (
     <h1>
       <button className="title-back" onClick={() => (selected ? select("") : go("홈"))}>
         <Icon name="left" />
         {title}
       </button>
     </h1>
-  );
+  ) : <h1>{title}</h1>;
   const shop = agency ? "물자 보급소" : "사내 복지몰";
-  const task = data.tasks.find((t) => t.id === selected);
   const p = data.profile;
   const restricted = <Empty label="러너 캐릭터가 필요한 기능입니다." icon="lock" />;
   const records = <Records screen={screen} />;
@@ -553,32 +525,36 @@ export default function Runner(screen: Screen) {
   if (page === "홈" || page === "프로필") return <Identity {...screen} />;
   if (page === "조직도") return <Roster {...screen} />;
   if (page === "공지사항") {
-    const n = data.notices.find((n) => n.id === selected);
+    const n = data.notices.find((row) => row.id === selected) ?? (split ? data.notices[0] : undefined);
     return (
       <>
-        <div className="compact-pagehead">{back(agency ? "업무 공지" : "사내 공지")}</div>
-        {n ? (
-          <article className="card notice-detail">
-            <span className="tag">{n.category}</span>
-            <h1>{n.title}</h1>
-            <p className="sub">{date(n.date)}</p>
-            <div className="divider" />
-            <p className="message-body">{n.body}</p>
-          </article>
-        ) : (
+        <div className="compact-pagehead">
+          {back(agency ? "업무 공지" : "사내 공지", !wide || (!split && !!n))}
+        </div>
+        {(split || !n) && (
           <section className="card noticelist">
             {data.notices.length ? (
-              data.notices.map((n) => (
-                <button className="listrow notice-row" key={n.id} onClick={() => select(n.id)}>
-                  <span className="tag">{n.category}</span>
-                  <span className="notice-list-title">{n.title}</span>
-                  <span className="notice-list-meta">{date(n.date)}</span>
+              data.notices.map((row) => (
+                <button className={"listrow notice-row" + (row === n ? " chosen" : "")} key={row.id}
+                  aria-pressed={row === n} onClick={() => select(row.id)}>
+                  <span className={row.category === "중요" ? "tag alert" : "tag"}>{row.category}</span>
+                  <span className="notice-list-title">{row.title}</span>
+                  <span className="notice-list-meta">{date(row.date)}</span>
                 </button>
               ))
             ) : (
               <Empty label="등록된 공지가 없습니다." icon="notice" />
             )}
           </section>
+        )}
+        {n && (
+          <article className="card notice-detail" key={n.id}>
+            <span className={n.category === "중요" ? "tag alert" : "tag"}>{n.category}</span>
+            <h1>{n.title}</h1>
+            <p className="sub">{date(n.date)}</p>
+            <div className="divider" />
+            <p className="message-body">{n.body}</p>
+          </article>
         )}
       </>
     );
@@ -637,6 +613,15 @@ export default function Runner(screen: Screen) {
     );
   }
   if (page === "괴담") {
+    const joint = filter === "전체" && !data.tasks.some((t) => t.joint) && (
+      <section className="card work-joint">
+        <div className="row between">
+          <h2>공동 탐사</h2>
+          <span className="work-reference">추후 공개</span>
+        </div>
+        <p className="sub">양 진영 공동 탐사 · 운영진 초대 방식</p>
+      </section>
+    );
     const rows = data.tasks.filter((t) => filter === "전체" || filter === t.status);
     return (
       <>
@@ -678,7 +663,7 @@ export default function Runner(screen: Screen) {
                 </div>
                 <div className="work-foot">
                   <span className="work-hint">모집 {t.capacity}명</span>
-                  <button className="btn secondary" onClick={() => go("매뉴얼")}>
+                  <button className="btn secondary" onClick={() => go("매뉴얼", undefined, t.id)}>
                     매뉴얼
                   </button>
                 </div>
@@ -687,136 +672,79 @@ export default function Runner(screen: Screen) {
           ) : (
             <Empty label="해당 업무가 없습니다." icon="tasks" />
           )}
-          {filter === "전체" && !data.tasks.some((t) => t.joint) && (
-            <section className="card work-joint">
-              <div className="row between">
-                <h2>공동 탐사</h2>
-                <span className="work-reference">추후 공개</span>
-              </div>
-              <p className="sub">양 진영 공동 탐사 · 운영진 초대 방식</p>
-            </section>
-          )}
+          {!wide && joint}
         </div>
+        {wide && joint}
       </>
     );
   }
   if (page === "매뉴얼") {
-    const rows = data.tasks.filter((t) => (t.code + " " + t.title).toLowerCase().includes(search.trim().toLowerCase()));
-    return (
+    const term = search.trim().toLowerCase();
+    const rows = data.tasks.filter((t) => (t.code + " " + t.title).toLowerCase().includes(term));
+    const task = rows.find((t) => t.id === selected) ?? (split ? rows[0] : undefined);
+    const list = (
       <>
-        <div className="compact-pagehead">{back(agency ? "재난 관리 매뉴얼" : "어둠 관리 매뉴얼")}</div>
-        {task ? (
-          <section className="card">
-            <h2>{task.title}</h2>
-            <p>{task.code}</p>
-          </section>
-        ) : (
-          <>
-            <div className="manual-board-search">
-              <svg className="icon" viewBox="0 0 24 24">
-                <circle cx="10.5" cy="10.5" r="6.5" />
-                <path d="m16 16 4 4" />
-              </svg>
-              <input
-                type="search"
-                placeholder="식별 코드 또는 괴담명 검색"
-                value={search}
-                onChange={(e) => query(e.target.value)}
-              />
-            </div>
-            <section className="card manual-board">
-              <div className="manual-board-head">
-                <span>괴담명</span>
-                <span>문서 상태</span>
-              </div>
-              {rows.length ? (
-                rows.map((t) => (
-                  <button className="manual-board-row" key={t.id} onClick={() => select(t.id)}>
-                    <span className="manual-board-name">
-                      <span className="grow">
-                        <strong>{t.title}</strong>
-                        <small>{t.code}</small>
-                      </span>
-                    </span>
-                    <Icon name="right" />
-                  </button>
-                ))
-              ) : (
-                <Empty label="해당 매뉴얼이 없습니다." icon="tasks" />
-              )}
-            </section>
-          </>
-        )}
-      </>
-    );
-  }
-  if (page === "상품") {
-    const product = data.products.find((p) => p.id === selected);
-    const rows = data.products.filter((p) => filter === "전체" || p.category === filter);
-    return (
-      <>
-        <div className="compact-pagehead shop-pagehead">
-          {product ? back(shop) : <h1>{shop}</h1>}
-          <div className="shop-inline-balance">
-            <span>보유 포인트</span>
-            <strong className="mono">{money(p?.points)}</strong>
-          </div>
+        <div className="manual-board-search">
+          <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="10.5" cy="10.5" r="6.5" />
+            <path d="m16 16 4 4" />
+          </svg>
+          <input type="search" placeholder="식별 코드 또는 괴담명 검색" aria-label="식별 코드 또는 괴담명 검색"
+            value={search} onChange={(e) => {
+              query(e.target.value);
+              select("");
+            }} />
         </div>
-        {product ? (
-          <article className="card">
-            <h2>{product.title}</h2>
-            {product.options.map((o) => (
-              <div key={o.id}>
-                <h3>{o.name}</h3>
-                <p>{o.body}</p>
-                <strong className="price mono">{money(o.price)}</strong>
-              </div>
-            ))}
-          </article>
-        ) : (
-          <>
-            <div className="shop-categories">
-              {[
-                ["전체", "전체"],
-                ["consumable", "소모"],
-                ["equipment", "장비"],
-                ["misc", "기타"],
-              ].map(([id, label]) => (
-                <button className="category-btn" key={id} onClick={() => choose(id)} aria-pressed={filter === id}>
-                  {label}
-                </button>
-              ))}
-            </div>
-            {rows.length ? (
-              <div className="itemgrid">
-                {rows.map((item) => (
-                  <button
-                    className="card product product-v4 product-v5 product-v6"
-                    key={item.id}
-                    onClick={() => select(item.id)}
-                  >
-                    <div className="product-art">
-                      <Icon name="box" />
-                    </div>
-                    <div className="productbody">
-                      <h3>{item.title}</h3>
-                      <div className="product-footer">
-                        <span className="product-price-slot">
-                          <strong className="price mono">{money(item.options[0]?.price)}</strong>
-                        </span>
-                      </div>
-                    </div>
-                  </button>
-                ))}
-              </div>
+        <section className="card manual-board">
+          <div className="manual-board-head">
+            <span>괴담명</span>
+            <span>문서 상태</span>
+          </div>
+          {rows.length ? (
+            rows.map((t) => (
+              <button className="manual-board-row" key={t.id} aria-pressed={t === task} onClick={() => select(t.id)}>
+                <span className="manual-board-name">
+                  <span className="grow">
+                    <strong>{t.title}</strong>
+                    <small>{t.code}</small>
+                  </span>
+                </span>
+                <Icon name="right" />
+              </button>
+            ))
+          ) : (
+            <Empty label="해당 매뉴얼이 없습니다." icon="tasks" />
+          )}
+        </section>
+      </>
+    );
+    return (
+      <>
+        <div className="compact-pagehead">
+          {back(agency ? "재난 관리 매뉴얼" : "어둠 관리 매뉴얼", !wide || (!!task && !split))}
+        </div>
+        {split ? <div className="records">{list}</div> : !task && list}
+        {(split || task) && (
+          <article className={split ? "card recordView" : "card"} key={task?.id}>
+            {task ? (
+              <>
+                <header>
+                  <div>
+                    <small className="mono">{task.code}</small>
+                    <h2>{task.title}</h2>
+                  </div>
+                </header>
+                <Empty label="표시할 매뉴얼 본문이 없습니다." icon="tasks" />
+              </>
             ) : (
-              <Empty label="등록된 상품이 없습니다." icon="shop" />
+              <Empty label="검색 결과가 없습니다." desc="검색어를 확인해 주세요." icon="tasks" />
             )}
-          </>
+          </article>
         )}
       </>
     );
   }
+  if (page === "상품") return <Shop screen={screen} />;
   if (page === "DM")
     return p ? (
       records
@@ -839,7 +767,7 @@ export default function Runner(screen: Screen) {
       </>
     );
   if (page === "보유 물품")
-    return (
+    return p ? records : (
       <>
         <div className="compact-pagehead inventory-pagehead">
           {back(page)}
@@ -847,7 +775,7 @@ export default function Runner(screen: Screen) {
             {shop}
           </button>
         </div>
-        {p ? records : restricted}
+        {restricted}
       </>
     );
   if (page === "포인트")

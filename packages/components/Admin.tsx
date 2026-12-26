@@ -540,7 +540,7 @@ function Accounts({ data, account, reload }: Screen) {
           </span>
           {root && (
             <button className="btn primary permission-save" disabled={!count || busy} onClick={commit}>
-              {busy ? "저장 중…" : "변경사항 저장"}
+              {busy ? "저장 중…" : count ? "변경사항 저장 (" + count + ")" : "변경사항 저장"}
             </button>
           )}
         </div>
@@ -862,7 +862,7 @@ export default function Admin(screen: Screen) {
                   <button key={t.id} className="task-list-row" onClick={() => select(t.id)}>
                     <span className="task-list-name">{t.title}</span>
                     <span className="label">{t.status}</span>
-                    <span>{t.capacity}명</span>
+                    <span className="task-list-count">{t.capacity}명</span>
                   </button>
                 ))}
               </div>
@@ -892,16 +892,16 @@ export default function Admin(screen: Screen) {
                     <tr key={r.id}>
                       {notice ? (
                         <>
-                          <td>{r.title}</td>
-                          <td>
+                          <td data-label="제목">{r.title}</td>
+                          <td data-label="분류">
                             <span className="label">{r.category}</span>
                           </td>
-                          <td>{date(r.date)}</td>
+                          <td data-label="등록일">{date(r.date)}</td>
                         </>
                       ) : (
                         <>
-                          <td>{r.date}</td>
-                          <td>{r.title}</td>
+                          <td data-label="날짜">{r.date}</td>
+                          <td data-label="일정">{r.title}</td>
                         </>
                       )}
                       <td>

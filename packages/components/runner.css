@@ -8873,3 +8873,1754 @@ body.manual-view-open .manual-menu-layer .app-menu {
   color: var(--muted);
   overflow-wrap: anywhere;
 }
+
+/* 반응형 통합 시안 v0.12 · 태블릿과 데스크톱 */
+@media (min-width: 760px) {
+  #app .wide,
+  #app .sidebar {
+    display: none;
+  }
+  #app .work-ticker {
+    font-size: clamp(13px, 4.4vw, 20px);
+  }
+}
+
+@media (min-width: 1080px) {
+  html,
+  html body {
+    background: #f4f3f6 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+  html body #app {
+    max-width: none;
+    width: 100%;
+    background: transparent !important;
+    box-shadow: none;
+  }
+  #app .shell {
+    display: grid;
+    grid-template-columns: 1fr;
+    grid-template-rows: 68px 1fr;
+  }
+  #app .topbar {
+    position: static;
+    grid-column: 1/-1;
+    width: 100%;
+    max-width: none;
+    height: 68px;
+    padding: 0 28px;
+    transform: none;
+  }
+  #app .main {
+    padding: 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+    width: 100%;
+    min-width: 0;
+  }
+  #app .home-greeting {
+    margin: 0 0 20px;
+    height: 30px;
+  }
+  #app .home-v5 {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(310px, 32vw, 370px);
+    grid-template-rows: auto auto auto 1fr;
+    gap: 14px 22px;
+  }
+  #app .home-secondary {
+    display: contents;
+  }
+  #app .home-identity {
+    grid-area: 1/2;
+    gap: 12px;
+  }
+  #app .home-duty {
+    grid-area: 1/1/3/2;
+    display: flex;
+    flex-direction: column;
+  }
+  #app .home-notice {
+    grid-area: 3/1/5/2;
+  }
+  #app .home-wallet {
+    grid-area: 2/2;
+    height: 54px;
+  }
+  #app .wide {
+    display: block;
+  }
+  #app .home-notice .listrow {
+    display: flex;
+    padding: 14px 0;
+    border-bottom: 1px solid #eeeaf0;
+  }
+  #app .home-notice .listrow:last-child {
+    border: 0;
+  }
+  #app .inbox {
+    grid-area: 3/2/5/3;
+  }
+  #app .inbox .sectionhead b {
+    color: #b34255;
+  }
+  #app .home-v5 .card:not(.home-stats) {
+    padding: 18px 22px;
+  }
+  #app .home-duty .duty-assigned {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 12px;
+  }
+  #app .home-duty .duty-title h3 {
+    font-size: 21px;
+    margin-top: 8px;
+  }
+  #app .home-duty .duty-image {
+    flex: 1;
+    height: auto;
+    max-height: none;
+    min-height: 150px;
+    position: relative;
+  }
+  #app .duty-image img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  #app .duty-bottom {
+    margin: 0;
+  }
+  #app .bottomnav {
+    position: fixed;
+    max-width: none;
+    width: 100%;
+    left: 0;
+    transform: none;
+  }
+}
+
+@media (min-width: 760px) {
+  #app .shell {
+    grid-template-columns: 214px minmax(0, 1fr);
+  }
+  #app .bottomnav,
+  #app .top-icon {
+    display: none;
+  }
+  #app .sidebar {
+    display: flex;
+    flex-direction: column;
+    background: white;
+    padding: 14px;
+    border-right: 1px solid #e3dfe7;
+    gap: 3px;
+  }
+  #app .sideheading {
+    font-size: 12px;
+    font-weight: 700;
+    color: #817a8c;
+    margin: 14px 14px 6px;
+  }
+  #app .sidenav {
+    background: none;
+    border: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    border-radius: 8px;
+    font-weight: 600;
+    color: #524b60;
+  }
+  #app .sidenav.active {
+    background: #eeeaf4;
+    color: #392c4c;
+  }
+  .sidenav svg {
+    width: 19px;
+    height: 19px;
+  }
+  .sidecount {
+    margin-left: auto;
+    border-radius: 12px;
+    background: #b54259;
+    color: white;
+    padding: 1px 7px;
+    font-size: 12px;
+  }
+  .sidebottom {
+    margin-top: auto;
+    border-top: 1px solid #eeeaf0;
+    padding-top: 12px;
+  }
+  .sideprofile {
+    display: none;
+  }
+  html {
+    scrollbar-gutter: auto !important;
+  }
+  #app .sidenav svg:last-child:not(:first-child) {
+    display: none;
+  }
+  #app .sidenav {
+    white-space: nowrap;
+    gap: 9px;
+  }
+}
+
+@media (min-width: 1080px) and (max-height: 810px) {
+  #app .main {
+    padding-block: 14px;
+  }
+  #app .home-greeting {
+    margin-bottom: 12px;
+  }
+  #app .home-notice .listrow {
+    padding-block: 10px;
+  }
+}
+
+@media (min-width: 760px) {
+  #app .inbox > .sectionhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  #app .inbox .dm-row {
+    max-width: 100%;
+    padding: 12px 0;
+  }
+  #app .inbox .dm-row-content {
+    min-width: 0;
+  }
+  #app .home-duty .duty-image {
+    overflow: hidden;
+  }
+  #app .home-duty .duty-image img {
+    inset: 0;
+  }
+  #app .home-duty .duty-image .duty-overlay {
+    z-index: 1;
+  }
+  #app .home-duty .duty-idle {
+    flex: 1;
+    justify-content: center;
+  }
+  #app .topbar {
+    position: sticky;
+    top: 0;
+  }
+  #app .loginwrap {
+    max-width: 460px;
+    margin: auto;
+  }
+}
+
+@media (min-width: 1080px) {
+  body {
+    --app-width: 100vw;
+  }
+  #app .main:not([data-page=home]) {
+    max-width: 930px;
+  }
+  #app #main:is([data-page=shop], [data-page=tasks], [data-page=roster], [data-page=inventory]) {
+    max-width: 1260px;
+  }
+  #app .work-directory,
+  #app .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 18px;
+  }
+  #app .itemgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(207px, 1fr));
+    gap: 18px;
+  }
+  #app .main[data-page=product] {
+    max-width: 660px;
+  }
+  #app .profile-record-layout {
+    display: grid;
+    grid-template-columns: minmax(310px, 42%) 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  #app .profile-hero {
+    grid-column: 1;
+    grid-row: 1/8;
+    height: 520px;
+    min-height: 0;
+  }
+  #app .profile-record-layout > *:not(.profile-hero) {
+    grid-column: 2;
+  }
+  #app .profile-scroll-cue {
+    display: none;
+  }
+  #app .menu-layer {
+    width: 100%;
+    top: 68px;
+  }
+  #app .app-menu {
+    right: 18px;
+  }
+  #app .dm-scroll {
+    max-height: 53dvh;
+  }
+  #app .main .home-notice .listrow {
+    text-align: left;
+  }
+  #app .homegrid > * {
+    min-width: 0;
+  }
+  #app .main .home-notice .listrow:hover,
+  #app .sidenav:hover {
+    background: #f5f3f8;
+  }
+}
+
+@media (min-width: 760px) {
+  #app .sidebar {
+    position: sticky;
+    top: 68px;
+    height: calc(100dvh - 68px);
+    overflow: auto;
+    align-self: start;
+  }
+}
+
+@media (min-width: 1080px) {
+  #app #main:is([data-page=profile], [data-page=shop], [data-page=messages], [data-page=inventory], [data-page=calendar], [data-page=notice]) {
+    max-width: 1440px;
+    min-width: 0;
+  }
+  #app #main .profile-record-layout {
+    grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+    grid-template-rows: auto auto auto auto;
+    align-items: stretch;
+    gap: 14px 18px;
+  }
+  #app #main .profile-record-layout > * {
+    margin: 0;
+    min-width: 0;
+  }
+  #app #main .profile-hero {
+    grid-area: 1/1;
+    height: auto;
+  }
+  #app #main .profile-stats {
+    grid-area: 1/2;
+  }
+  #app #main .profile-points {
+    grid-area: 2/1;
+  }
+  #app #main .profile-record-layout > :nth-child(4) {
+    grid-area: 2/2/5/3;
+    display: flex;
+    flex-direction: column;
+  }
+  #app #main .profile-record-layout > :nth-child(4) > button {
+    flex: 1;
+  }
+  #app #main .profile-record-layout > :nth-child(n+5) {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+  }
+  #app #main .profile-record-layout > :nth-child(n+5) :is(.sectionhead, h2) {
+    margin: 0 !important;
+  }
+  #app #main .profile-record-layout > :nth-child(n+5) button {
+    width: auto;
+    min-width: 115px;
+  }
+  #app #main .profile-hero-info {
+    padding: 10px 6px 2px;
+  }
+  #app #main .profile-hero-name {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  #app #main .profile-hero-name h2 {
+    font-size: 23px;
+    margin: 0 0 0 auto;
+  }
+  #app #main .profile-affiliation {
+    margin: 0;
+  }
+  #app #main .profile-hero-photo img {
+    object-position: center 22%;
+  }
+  #app #main .profile-stats .radar-wrap svg {
+    height: clamp(225px, 30vh, 330px);
+    max-height: none;
+  }
+  #app #main .profile-stats .radar-wrap {
+    max-width: none;
+  }
+  #app .dm-shell {
+    display: grid;
+    grid-template-columns: clamp(292px, 29vw, 410px) minmax(0, 1fr);
+    gap: 16px;
+    min-height: 0;
+    flex: 1;
+    grid-template-rows: 100%;
+  }
+  #app #main[data-page=messages] {
+    display: flex;
+    flex-direction: column;
+    height: calc(100dvh - 68px);
+    min-height: 550px;
+  }
+  #app #main .dm-list {
+    display: block;
+    overflow: auto;
+    min-width: 0;
+    margin: 0;
+  }
+  #app #main .dm-listhead {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 1;
+  }
+  #app #main .dm-panel {
+    display: flex;
+    min-height: 0;
+    height: 100%;
+    margin: 0;
+  }
+  #app #main .dm-scroll {
+    max-height: none;
+    flex: 1;
+    min-height: 0;
+  }
+  #app #main .dm-thread-placeholder {
+    align-items: center;
+    justify-content: center;
+  }
+  #app .dm-list .dm-row.active {
+    background: #eee9f3;
+    box-shadow: inset 3px 0 #604670;
+  }
+  #app .dm-list .dm-row:hover {
+    background: #f6f4f8;
+  }
+  #app #main:is([data-page=calendar], [data-page=notice]):has(> section + *) {
+    display: grid;
+    grid-template-columns: minmax(0, 40fr) minmax(0, 60fr);
+    gap: 16px;
+    align-content: start;
+  }
+  #app #main[data-page=calendar]:has(> section + *) {
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+  }
+  #app #main:is([data-page=calendar], [data-page=notice]) > .compact-pagehead {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  #app #main:is([data-page=calendar], [data-page=notice]) > .card {
+    margin: 0;
+  }
+  #app #main .notice-row.chosen {
+    background: #f1edf6;
+    box-shadow: inset 3px 0 #574167;
+  }
+  #app #main .notice-row {
+    padding: 14px;
+  }
+  #app #main .notice-detail {
+    padding: 24px;
+  }
+  #app #main .restriction-note {
+    margin-bottom: 12px;
+  }
+  #app #main:is([data-page=shop], [data-page=inventory]) {
+    height: calc(100dvh - 68px);
+    min-height: 690px;
+    display: flex;
+    flex-direction: column;
+  }
+  .catalog {
+    display: grid;
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+    gap: 16px;
+    min-height: 0;
+    flex: 1;
+    grid-template-rows: 100%;
+  }
+  #app .catalog .itemgrid {
+    align-content: start;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    overflow: auto;
+    gap: 12px;
+    padding: 2px 6px 4px 2px;
+    margin: 0;
+  }
+  #app .catalog .product-v6 {
+    min-width: 0;
+    margin: 0;
+    border: 1px solid #dedce3;
+    box-shadow: none;
+  }
+  #app .catalog .product-v6.picked {
+    outline: 2px solid #584463;
+    outline-offset: -2px;
+    background: #f5f1f8;
+  }
+  #app .catalog .product-v6:hover {
+    border-color: #856f91;
+  }
+  #app .catalog .product-v6 .product-art {
+    height: clamp(82px, 12vh, 140px);
+    aspect-ratio: auto;
+    background: #f0eef3;
+    z-index: 0;
+  }
+  #app .catalog .product-v6 .product-art img {
+    object-fit: contain;
+  }
+  #app .catalog .product-v6 .productbody {
+    padding: 9px 12px;
+    gap: 5px;
+  }
+  #app .catalog .product-v6 .productbody h3 {
+    font-size: 14px;
+    white-space: normal;
+  }
+  #app .catalog .selection {
+    min-width: 0;
+    overflow: auto;
+    border-radius: 12px;
+    border: 1px solid #e1dfe6;
+    background: white;
+  }
+  #app .selection > .card {
+    border: 0;
+    box-shadow: none;
+    margin: 0;
+    border-radius: 0;
+  }
+  #app .selection .detail-art {
+    height: clamp(145px, 24vh, 290px);
+    aspect-ratio: auto;
+  }
+  #app .selection .detail-art img {
+    object-fit: contain;
+  }
+  #app .selection .detail-buy {
+    border-top: 1px solid #eeeaf0;
+  }
+  #app .selection .detail-copy {
+    padding: 16px;
+  }
+  #app .catalog .inventory-use {
+    display: none;
+  }
+  #app .catalog .product.picked {
+    position: relative;
+  }
+  #app .catalog .picked:after {
+    content: "✓";
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    background: #51405e;
+    color: white;
+    border-radius: 50%;
+    width: 23px;
+    height: 23px;
+    text-align: center;
+    pointer-events: none;
+  }
+  #app .catalog .itemgrid {
+    grid-auto-rows: max-content;
+  }
+  #app .catalog .product-art {
+    overflow: hidden;
+    grid-template: 100% / 100%;
+    place-items: center;
+  }
+  #app .catalog .product-art img {
+    position: absolute;
+    inset: 0;
+    max-height: 100%;
+    max-width: 100%;
+  }
+  #app .catalog .product-v6 .productbody {
+    flex: none;
+    min-height: 62px;
+    width: 100%;
+  }
+  #app .catalog .product-v6 .product-footer {
+    flex-wrap: wrap;
+  }
+  #app .catalog .product-v6 .product-card-main {
+    height: auto;
+  }
+  #app #main[data-page=profile] .compact-pagehead {
+    margin-bottom: 12px;
+  }
+  #app #main .profile-record-layout .profile-points {
+    padding: 10px 16px;
+  }
+  #app #main .profile-record-layout > :nth-child(n+5) {
+    padding: 9px 16px;
+  }
+  #app #main .profile-record-layout .profile-stats {
+    gap: 5px;
+  }
+  #app #main .profile-stats .radar-wrap svg {
+    height: clamp(204px, 28vh, 330px);
+  }
+}
+
+@media (min-width: 760px) {
+  #app .work-directory {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+    align-items: stretch;
+  }
+  #app .work-directory .work-entry {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    margin: 0;
+  }
+  #app .work-entry .work-manual-line {
+    margin-top: auto;
+  }
+  #app .work-entry .work-foot {
+    flex-wrap: nowrap;
+    align-items: center;
+  }
+  #app .work-entry .work-foot .work-hint {
+    width: auto;
+    flex: 1;
+  }
+  #app .work-entry .work-foot .work-hint + .btn {
+    width: 48%;
+  }
+  #app .work-entry.work-completed:after {
+    content: '조사 완료';
+    color: #77717f;
+    font-size: 13px;
+    display: grid;
+    place-items: center;
+    min-height: 40px;
+    border-radius: 8px;
+    background: #eae8ec;
+  }
+  #app .work-directory .work-joint {
+    grid-column: 1/-1;
+    align-self: start;
+  }
+  #app .work-directory:has(.work-joint) {
+    grid-template-rows: repeat(var(--work-rows, 3), 1fr) auto;
+    grid-auto-rows: auto;
+  }
+}
+
+@media (min-width: 1080px) {
+  #app .work-directory {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  #app #main .profile-record-layout {
+    grid-template-rows: auto 1fr 1fr;
+  }
+  #app #main .profile-record-layout > :nth-child(4) {
+    grid-row: 2/4;
+  }
+  #app #main .profile-record-layout > :nth-child(5) {
+    grid-row: 3;
+  }
+  #app #main .profile-points {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #app #main .profile-points > * {
+    width: 100%;
+  }
+  #app #main[data-page=roster] {
+    max-width: 1480px;
+  }
+  #app .roster-grid {
+    gap: 22px;
+  }
+  #app .org-card {
+    padding: clamp(16px, 1.6vw, 26px);
+    margin: 0;
+  }
+  #app .org-card h2 {
+    font-size: 20px;
+  }
+  #app .org-card .tiny {
+    font-size: 14px;
+  }
+  #app .org-progress {
+    height: 6px;
+    margin: 15px 0;
+  }
+  #app .org-level {
+    grid-template-columns: 78px 1fr;
+    padding: 12px 0;
+  }
+  #app .org-rank {
+    font-size: 13px;
+  }
+  #app .org-member {
+    min-height: 58px;
+    font-size: 14px;
+    gap: 10px;
+    padding: 8px;
+    border-radius: 9px;
+  }
+  #app .org-member :is(.avatar, .org-blank) {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    font-size: 14px;
+  }
+  #app .org-members {
+    gap: 10px;
+  }
+  #app #main[data-page=manual] {
+    max-width: 1440px;
+    display: grid;
+    grid-template-columns: minmax(325px, 38fr) minmax(0, 62fr);
+    gap: 16px 20px;
+    align-content: start;
+  }
+  #app #main[data-page=manual] .compact-pagehead {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .records {
+    min-width: 0;
+  }
+  #app .manual-board-row[aria-pressed=true] {
+    background: #f0edf5;
+    box-shadow: inset 3px 0 #514060;
+  }
+  #app .manual-board-row:hover {
+    background: #f6f4f9;
+  }
+  #app .manual-board-row {
+    min-height: 68px;
+  }
+  #app .recordView {
+    padding: 24px;
+    min-width: 0;
+    overflow: auto;
+    max-height: calc(100dvh - 174px);
+    line-height: 1.75;
+    overflow-wrap: anywhere;
+    align-self: start;
+  }
+  .recordView header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .recordView h2 {
+    font-size: 21px;
+  }
+  .recordView select {
+    border: 1px solid #dcd8e1;
+    background: white;
+    padding: 8px;
+    border-radius: 7px;
+    font-size: 13px;
+    width: auto;
+  }
+  .recordView .byline {
+    color: #716b7b;
+    font-size: 13px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid #e7e3eb;
+  }
+  .recordView h3 {
+    font-size: 16px;
+    margin: 18px 0 6px;
+  }
+  .recordView :is(ol, ul) {
+    padding-left: 22px;
+  }
+  .recordView details {
+    padding: 10px 12px;
+    background: #f6f5f8;
+    margin: 6px 0;
+    border-radius: 8px;
+  }
+  .recordView summary {
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .recordView [data-redacted] {
+    background: #28232c;
+    color: transparent;
+  }
+  .recordView button {
+    margin-top: 20px;
+  }
+  #app #main[data-page=product] {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 1240px;
+    gap: 18px;
+    align-content: start;
+  }
+  #app .product-detail-head {
+    grid-column: 1/-1;
+  }
+  #app #main[data-page=product] .detail-product {
+    display: contents;
+  }
+  #app #main[data-page=product] .detail-art {
+    grid-row: 2/4;
+    border-radius: 14px;
+    overflow: hidden;
+    grid-template: 100%/100%;
+    place-items: center;
+  }
+  #app #main[data-page=product] .detail-copy {
+    background: white;
+    border-radius: 14px;
+    padding: 24px;
+  }
+  #app #main[data-page=product] .detail-buy {
+    margin: 0;
+    align-self: start;
+  }
+}
+
+@media (min-width: 760px) {
+  #app .work-joint {
+    margin-top: 16px;
+  }
+}
+
+@media (min-width: 1080px) {
+  #app #main[data-page=shop] {
+    max-width: 1500px;
+  }
+  #app #main[data-page=shop] .catalog {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .goodsPane {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
+    min-height: 0;
+  }
+  #app .goodsPane .shop-categories {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 0;
+    padding: 0 6px 0 2px;
+    flex: none;
+  }
+  #app .goodsPane .category-btn {
+    height: 56px;
+    font-size: 16px;
+    font-weight: 650;
+    border-radius: 10px;
+    padding: 0 4px;
+  }
+  #app .goodsPane .category-btn[aria-pressed=false]:hover {
+    background: #ebe6ef;
+  }
+  #app .goodsPane .itemgrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    min-height: 0;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    flex: 1;
+  }
+  #app .goodsPane .product-v6 .product-art {
+    height: clamp(110px, 16vh, 185px);
+  }
+  #app .goodsPane .product-v6 .productbody {
+    min-height: 74px;
+    padding: 12px 14px;
+    gap: 7px;
+  }
+  #app .goodsPane .product-v6 .productbody h3 {
+    font-size: 15px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  #app .goodsPane .product-v6 .product-footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 7px;
+  }
+  #app .goodsPane .product-v6 .price {
+    font-size: 16px;
+  }
+  #app .goodsPane .product-v6 .stock-count {
+    font-size: 12px;
+  }
+  #app .goodsPane .product-v6.picked {
+    border-color: #51405e;
+  }
+  #app .goodsPane .product-v6.picked .product-art {
+    box-shadow: inset 0 0 0 1px #51405e;
+  }
+  #app .goodsHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 18px;
+    min-height: 55px;
+    gap: 8px;
+    border-bottom: 1px solid #eae6ed;
+  }
+  #app .goodsHeading h2 {
+    font-size: 16px;
+    white-space: nowrap;
+  }
+  #app .goodsHeading span {
+    font-size: 12px;
+    color: #995058;
+    text-align: right;
+  }
+  #app #main[data-page=shop] .detail-art {
+    height: clamp(144px, 22vh, 300px);
+  }
+  #app #main[data-page=shop] .selection {
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  #app #main[data-page=shop] .detail-copy {
+    padding: 18px 20px;
+  }
+  #app #main[data-page=shop] .detail-buy {
+    padding: 15px 20px;
+  }
+  #app #main[data-page=shop] .detail-buy .detail-warning:has(+button[disabled]) {
+    margin: 0;
+  }
+}
+
+@media (min-width: 1080px) and (max-width: 1150px) {
+  #app .goodsPane .itemgrid {
+    gap: 10px;
+  }
+  #app .goodsPane .product-v6 .productbody {
+    padding: 10px;
+  }
+  #app .goodsPane .product-v6 .productbody h3 {
+    font-size: 14px;
+  }
+  #app .goodsPane .category-btn {
+    font-size: 14px;
+    height: 50px;
+  }
+  #app .goodsHeading {
+    padding: 0 12px;
+    min-height: 49px;
+  }
+}
+
+@media (min-width: 760px) {
+  :root {
+    --portal-cols: repeat(2, minmax(0, 1fr));
+    --portal-gap: 20px;
+    --page-title: 19px;
+    --section-title: 16px;
+  }
+  #app #main.main > .compact-pagehead :is(h1, .title-back, .work-ticker) {
+    font-size: var(--page-title);
+    line-height: 1.4;
+    font-weight: 750;
+    letter-spacing: -.035em;
+  }
+  #app #main :is(.sectionhead, .dm-listhead, .dm-threadhead, .goodsHeading, .calendar-card, .org-card, .recordView header, .detail-copy, .profile-points-main) h2,
+  #app #main .card > h2,
+  #app #main .manual-board-head,
+  #app #main .notice-detail h1 {
+    font-size: var(--section-title);
+    font-weight: 700;
+    line-height: 1.45;
+    letter-spacing: -.025em;
+  }
+  :root {
+    --page-title: 22px;
+    --section-title: 17px;
+  }
+  html,
+  html body {
+    margin: 0 !important;
+    padding: 0 !important;
+    background: #f4f3f6 !important;
+    display: block !important;
+  }
+  html body #app {
+    width: 100%;
+    max-width: none;
+    background: transparent !important;
+    box-shadow: none;
+  }
+  #app .shell {
+    display: grid;
+    grid-template-rows: 68px 1fr;
+    align-items: start;
+  }
+  #app .topbar {
+    position: sticky;
+    top: 0;
+    grid-column: 1/-1;
+    width: 100%;
+    max-width: none;
+    height: 68px;
+    padding: 0 26px;
+    transform: none;
+  }
+  html body #app #main.main[data-page] {
+    width: 100%;
+    max-width: 1440px;
+    min-width: 0;
+    margin: 0 auto;
+    padding: 20px 24px 24px;
+  }
+  html body #app #main.main[data-page] > .compact-pagehead {
+    height: auto;
+    min-height: 44px;
+    margin: 0 0 16px;
+    padding: 0;
+    align-items: center;
+  }
+  #app #main.main[data-page] > .compact-pagehead .title-back {
+    font-size: var(--page-title);
+  }
+  #app #main .card > .sectionhead,
+  #app #main .goodsHeading,
+  #app #main .dm-listhead,
+  #app #main .manual-board-head {
+    min-height: 44px;
+    align-items: center;
+  }
+  #app #main .manual-board-head span:last-child {
+    font-size: 13px;
+  }
+  #app #main .dm-threadhead h2 {
+    font-size: var(--section-title) !important;
+  }
+  #app #main .goodsHeading {
+    height: 56px;
+  }
+  #app #main .category-btn {
+    height: 56px;
+  }
+  #app #main .manual-board-row {
+    min-height: 68px;
+  }
+  #app #main .shop-float-balance {
+    z-index: 23;
+  }
+}
+
+@media (min-width: 760px) and (width < 1080px) {
+  #app .shell {
+    grid-template-columns: 184px minmax(0, 1fr);
+  }
+  #app .sidebar {
+    padding: 10px;
+  }
+  #app .sidenav {
+    padding: 11px 9px;
+    font-size: 14px;
+  }
+  html body #app #main.main[data-page] {
+    padding: 16px 20px 28px;
+  }
+  #app #main .home-v5,
+  #app #main .home-identity,
+  #app #main .home-secondary,
+  #app #main .roster-grid,
+  #app #main .profile-record-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  #app #main .home-v5 .duty-image {
+    height: auto;
+    aspect-ratio: 3/1;
+  }
+  #app #main .home-v5 .id-portrait {
+    max-width: 42%;
+  }
+  #app #main .profile-hero {
+    min-height: 0;
+  }
+  #app #main .profile-hero-photo {
+    height: clamp(320px, 50vh, 510px);
+    flex: none;
+  }
+  #app #main .profile-hero-photo img {
+    object-position: 50% 25%;
+  }
+  #app #main .profile-scroll-cue {
+    display: none;
+  }
+  #app #main .org-card {
+    padding: 20px;
+  }
+  #app #main .org-member {
+    min-height: 54px;
+    font-size: 14px;
+    padding: 8px;
+  }
+  #app #main .org-level {
+    padding: 12px 0;
+  }
+  #app #main .shop-categories {
+    margin: 12px 0 18px;
+  }
+  #app #main .itemgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  #app #main .detail-art {
+    height: clamp(280px, 40vh, 450px);
+    aspect-ratio: auto;
+    overflow: hidden;
+    grid-template: 100%/100%;
+    place-items: center;
+  }
+  #app #main .dm-panel:not(.dm-thread-placeholder) {
+    height: calc(100dvh - 222px);
+  }
+  #app #main .calendar-grid > span {
+    aspect-ratio: auto;
+    min-height: 58px;
+  }
+  #app #main .work-directory {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1080px) {
+  html body #app #main.main:is([data-page=manual], [data-page=notice], [data-page=calendar]),
+  #app #main.main :is(.home-v5, .profile-record-layout, .dm-shell, .catalog, .work-directory, .roster-grid) {
+    grid-template-columns: var(--portal-cols);
+    column-gap: var(--portal-gap);
+  }
+  html body #app #main.main:is([data-page=manual], [data-page=notice], [data-page=calendar]) {
+    row-gap: 0;
+    grid-auto-rows: max-content;
+  }
+  #app #main .profile-record-layout,
+  #app #main .home-v5 {
+    row-gap: 16px;
+  }
+  #app #main .recordView {
+    max-height: calc(100dvh - 172px);
+  }
+  #app #main .recordView header {
+    min-height: 44px;
+  }
+  #app #main .home-v5 .id-body {
+    max-height: 278px;
+  }
+  #app #main .home-v5 .id-portrait img {
+    max-height: 246px;
+  }
+  #app #main .profile-hero-photo img {
+    object-position: center 24%;
+  }
+  #app #main .goodsPane .shop-categories {
+    padding: 0;
+  }
+  #app #main .goodsPane .itemgrid {
+    padding: 0 0 4px;
+  }
+  #app #main .dm-shell > .card {
+    margin: 0;
+  }
+  #app #main .notice-detail {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 760px) {
+  #app .sidebar {
+    position: sticky;
+    top: 68px;
+    height: calc(100dvh - 68px);
+    overflow: auto;
+    align-self: start;
+  }
+  #app .topbar {
+    z-index: 32;
+  }
+  body.manual-view-open #app .topbar {
+    z-index: 202;
+  }
+  #app .recordView[hidden] {
+    display: none;
+  }
+  #app .recordView header {
+    flex-wrap: wrap;
+    position: sticky;
+    top: -24px;
+    background: white;
+    padding: 14px 0 8px;
+    margin-top: -14px;
+    z-index: 2;
+  }
+  .docActions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  #app .recordView .docActions :is(select, button) {
+    margin: 0;
+    font-size: 13px;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 10px;
+  }
+  #app .recordView .docActions select {
+    max-width: 152px;
+  }
+  #app .inlineEditor {
+    display: block;
+    border: 1px solid #dfdce5;
+    width: 100%;
+    height: calc(100dvh - 172px);
+    min-height: 360px;
+    border-radius: 12px;
+    background: white;
+  }
+  #app .manual-board-row[aria-pressed=true] {
+    background: #eeeaf4;
+  }
+}
+
+@media (min-width: 760px) and (width < 1080px) {
+  #app #main:has(.inlineEditor) .records {
+    display: none;
+  }
+  #app #main:has(.inlineEditor) .inlineEditor {
+    height: calc(100dvh - 168px);
+  }
+}
+
+@media (min-width: 760px) {
+  #app #main[data-page=profile] .profile-hero-photo img {
+    object-fit: contain;
+    object-position: center;
+  }
+  #app #main[data-page=profile] .profile-hero-photo {
+    background: #f1eff3;
+  }
+  html {
+    scrollbar-gutter: stable !important;
+  }
+  #app #main[data-page=profile] .profile-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(126px, 30%);
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    min-height: 0;
+  }
+  #app #main[data-page=profile] .profile-hero-photo {
+    height: 100%;
+    min-height: clamp(335px, 44vh, 500px);
+    border-radius: 8px;
+  }
+  #app #main[data-page=profile] .profile-hero-info {
+    padding: 0 4px;
+    min-width: 0;
+  }
+  #app #main[data-page=profile] .profile-hero-name {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+  #app #main[data-page=profile] .profile-hero-name h2 {
+    order: 1;
+    margin: 0;
+    font-size: clamp(22px, 1.8vw, 30px);
+    line-height: 1.3;
+  }
+  #app #main[data-page=profile] .profile-hero-name .eyebrow {
+    order: 0;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: #756881;
+  }
+  #app #main[data-page=profile] .profile-affiliation {
+    order: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding-top: 14px;
+    border-top: 1px solid #e6e2ea;
+    margin: 0;
+    font-size: 14px;
+  }
+  #app #main[data-page=profile] .profile-affiliation span:last-child {
+    color: #736b7b;
+    font-size: 13px;
+  }
+  #app #main[data-page=profile] .profile-scroll-cue {
+    display: none;
+  }
+  #app #main[data-page=profile] .profile-stats .radar-wrap svg {
+    height: clamp(220px, 29vh, 334px);
+  }
+}
+
+@media (min-width: 1080px) {
+  #app #main[data-page=profile] .profile-record-layout {
+    grid-template-rows: auto 1fr 1fr;
+    gap: 16px 20px;
+  }
+  #app #main[data-page=profile] .profile-record-layout > .profile-history {
+    grid-area: 2/1/4/2;
+  }
+  #app #main[data-page=profile] .profile-record-layout > .profile-points {
+    grid-area: 2/2;
+  }
+  #app #main[data-page=profile] .profile-record-layout > .profile-goods {
+    grid-area: 3/2;
+  }
+  #app #main[data-page=profile] .profile-record-layout > :is(.profile-history, .profile-points, .profile-goods) {
+    padding: 14px 18px;
+  }
+  #app #main[data-page=profile] .profile-stats {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 18px;
+  }
+  #app #main[data-page=profile] .stat-detail {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  #app #main[data-page=profile] .radar-wrap {
+    flex: 1;
+    display: grid;
+    align-items: center;
+  }
+}
+
+@media (min-width: 760px) {
+  #app #main[data-page=profile] .profile-hero-photo {
+    background: transparent;
+  }
+  #app #main[data-page=profile] .profile-hero-photo img {
+    inset: 0;
+    margin: auto;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 7px;
+  }
+}
+
+@media (min-width: 1080px) and (max-width: 1279px) {
+  #app #main[data-page=profile] .profile-hero {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr auto;
+    gap: 8px;
+    padding: 12px;
+  }
+  #app #main[data-page=profile] .profile-hero-photo {
+    min-height: 275px;
+  }
+  #app #main[data-page=profile] .profile-hero-name {
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  #app #main[data-page=profile] .profile-affiliation {
+    order: 1;
+    flex-direction: row;
+    align-items: center;
+    border: 0;
+    padding: 0;
+    font-size: 13px;
+  }
+  #app #main[data-page=profile] .profile-hero-name h2 {
+    order: 2;
+    margin-left: auto;
+  }
+}
+
+@media (min-width: 760px) {
+  #app #main[data-page=profile] .profile-hero-photo {
+    aspect-ratio: 2/3;
+    min-height: 0;
+    min-width: 0;
+    position: relative;
+    justify-self: center;
+    align-self: center;
+    margin: auto;
+    flex: none;
+    height: auto;
+    width: min(100%, 42dvh);
+  }
+  #app #main[data-page=profile] .profile-hero-photo img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+  }
+  #app #main[data-page=profile] .profile-hero-photo {
+    width: min(100%, clamp(224px, 31dvh, 342px));
+  }
+  #app #main[data-page=profile] .profile-hero {
+    grid-template-columns: minmax(0, 3fr) minmax(130px, 2fr);
+  }
+}
+
+@media (min-width: 1080px) and (max-width: 1279px) {
+  #app #main[data-page=profile] .profile-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  #app #main[data-page=profile] .profile-hero-photo {
+    width: clamp(198px, 27dvh, 300px);
+  }
+}
+
+@media (min-width: 760px) {
+  #app .home-v5 .idle-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    width: 100%;
+  }
+  #app .idle-line .btn {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    min-height: 30px;
+    padding: 4px 7px;
+    white-space: nowrap;
+  }
+  #app .idle-line .btn svg {
+    width: 12px;
+    height: 12px;
+  }
+  #app .home-v5 .home-duty:has(.duty-idle) {
+    height: auto;
+    min-height: 110px;
+  }
+}
+
+@media (min-width: 760px) and (max-height: 810px) {
+  #app .sidebar {
+    padding-block: 6px;
+    gap: 1px;
+  }
+  #app .sidebar .sideheading {
+    margin-block: 7px 4px;
+  }
+  #app .sidebar .sidenav {
+    padding-block: 8px;
+  }
+}
+
+@media (min-width: 1080px) {
+  #app #main .home-v5 .home-duty:has(.duty-idle) {
+    align-self: stretch;
+    min-height: 0;
+    height: auto;
+  }
+  #app #main .home-v5 .duty-idle {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    gap: 18px;
+    flex: 1;
+  }
+  #app #main .duty-idle .idle-line {
+    flex-direction: column;
+    gap: 18px;
+  }
+  #app #main .duty-idle .idle-line h3 {
+    font-size: 18px;
+  }
+  #app #main .idle-line .btn {
+    font-size: 14px;
+    min-height: 40px;
+    padding: 8px 18px;
+    gap: 8px;
+  }
+  #app #main .duty-idle .duty-tip {
+    width: auto;
+    max-width: 95%;
+    margin: 0;
+    text-align: left;
+  }
+}
+
+@media (min-width: 1080px) and (max-height: 810px) {
+  html body #app #main.main[data-page=home] {
+    padding-block: 10px;
+  }
+  html body #app #main.main[data-page=home] > .compact-pagehead {
+    min-height: 34px;
+    margin-bottom: 10px;
+  }
+  #app #main .home-v5 {
+    row-gap: 10px;
+  }
+  #app #main .home-v5 .card:not(.home-stats) {
+    padding-block: 12px;
+  }
+  #app #main .home-v5 .home-notice .listrow {
+    padding-block: 9px;
+  }
+  #app #main .home-v5 .inbox .dm-row {
+    padding-block: 8px;
+  }
+}
+
+@media (min-width: 760px) and (width < 1080px) and (max-height: 1100px) {
+  html body #app #main.main[data-page=home] {
+    padding-block: 10px;
+  }
+  html body #app #main.main[data-page=home] > .compact-pagehead {
+    min-height: 32px;
+    margin-bottom: 8px;
+  }
+  #app #main .home-v5,
+  #app #main .home-identity,
+  #app #main .home-secondary {
+    gap: 8px;
+  }
+  #app #main .home-v5 .home-duty,
+  #app #main .home-v5 .home-notice {
+    padding-block: 8px;
+  }
+  #app #main .home-v5 .home-duty .sectionhead,
+  #app #main .home-v5 .home-notice .sectionhead {
+    min-height: 25px;
+    margin-bottom: 3px;
+    padding-bottom: 3px;
+  }
+  #app #main .home-v5 .duty-image {
+    height: clamp(62px, calc(100dvh - 698px), 260px);
+    aspect-ratio: auto;
+  }
+  #app #main .home-v5 .home-wallet {
+    height: 40px;
+    min-height: 40px;
+  }
+}
+
+@media (min-width: 760px) {
+  .desktopLabel {
+    display: none;
+  }
+  .editingStatus {
+    background: #fff5e1;
+    color: #7c5320;
+    padding: 10px 12px;
+    border-radius: 7px;
+    margin: 10px 0;
+    font-size: 13px;
+  }
+  #app .org-member:is(button):hover,
+  #app .org-member:is(button):focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
+  }
+  #app .work-entry .work-manual-link {
+    color: var(--primary);
+    font-weight: 650;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #app .desktopLabel {
+    display: inline;
+  }
+  #app #main .compact-pagehead .title-back:has(+.desktopLabel) {
+    display: none;
+  }
+}
+
+@media (min-width: 1080px) {
+  #app #main .dm-listhead {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 12px 14px;
+    min-height: 62px;
+  }
+  #app #main .dm-listhead .grow {
+    flex: 0 1 auto;
+  }
+  #app #main .dm-listhead .dm-toolbar {
+    margin-left: auto;
+    display: flex;
+    gap: 6px;
+  }
+  #app #main .dm-listhead .dm-toolbar .btn {
+    min-width: 68px;
+    min-height: 36px;
+    height: 36px;
+    padding: 0 12px;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  #app #main .catalog .selection {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    min-height: 0;
+  }
+  #app #main .selection .goodsHeading {
+    flex: none;
+    min-height: 46px;
+    height: 46px;
+  }
+  #app #main .selection .detail-product {
+    display: block;
+    min-height: 0;
+    overflow: auto;
+    flex: 1 1 0;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  #app #main .selection .detail-copy {
+    padding: 14px 18px;
+  }
+  #app #main .selection .detail-buy {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 18px 15px;
+    background: var(--surface);
+    border-top: 1px solid var(--line);
+    box-shadow: 0 -4px 14px #241b3008;
+    z-index: 1;
+  }
+  #app #main .selection .detail-buy > * {
+    margin: 0;
+  }
+  #app #main .selection .detail-buy .divider {
+    display: none;
+  }
+  #app #main .selection .detail-purchase {
+    height: 44px;
+    min-height: 44px;
+  }
+  #app #main .selection .stockRow {
+    margin-top: 12px;
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  #app #main .selection .detail-warning {
+    font-size: 13px;
+  }
+  #app #main .selection .detail-option-grid {
+    flex-wrap: wrap;
+  }
+  #app #main .selection .detail-art {
+    height: clamp(136px, 21vh, 260px);
+  }
+  #app #main .profile-goods .sectionhead {
+    min-height: 0;
+  }
+  #app #main .profile-goods .btn {
+    min-height: 38px;
+  }
+  #app #main .work-entry .work-manual-line {
+    height: 32px;
+  }
+}
+
+@media (min-width: 1080px) and (max-height: 860px) {
+  html body #app #main.main:is([data-page=home], [data-page=profile]) {
+    padding-block: 10px;
+  }
+  html body #app #main.main:is([data-page=home], [data-page=profile]) > .compact-pagehead {
+    min-height: 34px;
+    margin-bottom: 10px;
+  }
+  #app #main .home-v5 {
+    row-gap: 10px;
+  }
+  #app #main .home-v5 .card:not(.home-stats) {
+    padding-block: 12px;
+  }
+  #app #main .home-v5 .home-notice .listrow {
+    padding-block: 9px;
+  }
+  #app #main .home-v5 .inbox .dm-row {
+    padding-block: 8px;
+  }
+  #app #main[data-page=profile] .profile-record-layout {
+    row-gap: 10px;
+  }
+  #app #main[data-page=profile] .profile-record-layout > :is(.profile-history, .profile-points, .profile-goods) {
+    padding: 8px 16px;
+  }
+  #app #main .profile-history .sectionhead {
+    min-height: 32px;
+    margin: 0;
+  }
+  #app #main .profile-history .history-row {
+    min-height: 44px;
+    padding: 5px 0;
+    height: auto;
+  }
+  #app #main .profile-history .history-row .sub {
+    margin: 0;
+  }
+  #app #main[data-page=profile] .profile-stats .radar-wrap svg {
+    height: clamp(185px, 25vh, 220px);
+  }
+  #app #main[data-page=profile] .profile-stats {
+    padding-block: 10px;
+  }
+  #app #main[data-page=profile] .profile-hero-photo {
+    width: min(100%, 29vh);
+  }
+  #app #main[data-page=profile] .profile-hero {
+    padding-block: 10px;
+    gap: 6px;
+  }
+}

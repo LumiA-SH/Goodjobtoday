@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import type { Faction, Screen } from "./portal";
 import { value, database } from "../services";
 import { message } from "../utils";
@@ -20,6 +20,11 @@ export function Editor({ screen, detail, close }: { screen: Screen; detail: stri
   const [error, fail] = useState("");
   const [count, change] = useState(1);
   const [option, pick] = useState(0);
+  const activeTab = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (count > 1) activeTab.current?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }, [count, option]);
+
   const kind = kinds[page];
   const row = [...data.notices, ...data.calendar].find((r) => r.id === detail);
   const notice = kind === "notice",
@@ -83,6 +88,26 @@ export function Editor({ screen, detail, close }: { screen: Screen; detail: stri
       <label htmlFor={id}>{label}</label>
       <textarea id={id} name={id} defaultValue={row?.body} rows={5} required={tip || notice} />
     </div>
+  );
+  const actionClass = task ? "actions editor-actions task-save-actions" : tip ? "actions" : "actions editor-actions";
+  const actions = (
+    <>
+      {error && <p role="alert">{error}</p>}
+      <div className={actionClass}>
+        <button type="button" className={product || tip ? "btn" : "btn pcExtra"} onClick={close}>
+          취소
+        </button>
+        <button className="btn primary" disabled={busy}>
+          {kind === "task" ? (
+            <>
+              <span className="pcExtra">괴담 등록</span>
+              <span className="mobileText">등록</span>
+            </>
+          ) : notice && !row ? "게시" : product || task ? "등록" : "저장"}
+        </button>
+      </div>
+      {notice && <p className="statusnote">게시한 공지는 홈의 최근 공지와 공지 목록에 반영됩니다.</p>}
+    </>
   );
   return (
     <form className={product ? "shop-edit" : ""} onSubmit={submit}>
@@ -151,6 +176,7 @@ export function Editor({ screen, detail, close }: { screen: Screen; detail: stri
             <p className="sub">비공개로 등록됩니다.</p>
           </>
         )}
+        {!product && actions}
       </section>
       {product && (
         <section className="panel">
@@ -167,10 +193,11 @@ export function Editor({ screen, detail, close }: { screen: Screen; detail: stri
               + 옵션 추가
             </button>
           </div>
-          <div className="character-view-tabs">
+          <div className="shop-option-tabs" role="group" aria-label="상품 옵션">
             {Array.from({ length: count }, (_, i) => (
-              <button type="button" key={i} className={i === option ? "active" : ""} onClick={() => pick(i)}>
-                옵션 {i + 1}
+              <button type="button" key={i} className={i === option ? "shop-option-tab selected" : "shop-option-tab"}
+                ref={i === option ? activeTab : null} aria-pressed={i === option} onClick={() => pick(i)}>
+                {count === 1 ? "기본 상품" : "옵션 " + (i + 1)}
               </button>
             ))}
           </div>
@@ -187,16 +214,7 @@ export function Editor({ screen, detail, close }: { screen: Screen; detail: stri
           ))}
         </section>
       )}
-      {error && <p role="alert">{error}</p>}
-      <div className="actions">
-        <button type="button" className="btn" onClick={close}>
-          취소
-        </button>
-        <button className="btn primary" disabled={busy}>
-          {notice && !row ? "게시" : "저장"}
-        </button>
-      </div>
-      {notice && <p className="statusnote">게시한 공지는 홈의 최근 공지와 공지 목록에 반영됩니다.</p>}
+      {product && actions}
     </form>
   );
 }
